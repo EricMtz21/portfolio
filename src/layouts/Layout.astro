@@ -1,0 +1,314 @@
+---
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/opsz-italic.css";
+import "@fontsource-variable/nunito/wght.css";
+import "@fontsource/rowdies/latin-700.css";
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import Cursor from "../components/Cursor.astro";
+import ClickSpark from "../components/ClickSpark.astro";
+import { getDict, defaultLocale } from "../i18n";
+
+// Preloaded via ?url (not a hardcoded /fonts path) so Vite resolves the
+// real fingerprinted asset in both dev and build. Only the latin, non-italic
+// cut of each family: that's what the hero and body text render on first
+// paint, the one weight worth spending the preload budget on.
+import fraunces400 from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
+import nunito400 from "@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const { profile, ui } = getDict(locale);
+
+const { title = `${profile.name} — ${locale === "es" ? "Portafolio" : "Portfolio"}`, description = ui.meta.description } =
+  Astro.props;
+
+// Single-page site: the only routes are "/" (es) and "/en/" (en), so the
+// alternate-language URL is just the other of those two — no need to derive
+// it generically from the current path.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const alternateURL = new URL(locale === "es" ? "/en/" : "/", Astro.site);
+const ogLocale = locale === "es" ? "es_MX" : "en_US";
+const ogLocaleAlternate = locale === "es" ? "en_US" : "es_MX";
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  url: Astro.site?.toString(),
+  email: `mailto:${profile.email}`,
+  address: { "@type": "PostalAddress", addressCountry: profile.location },
+  sameAs: profile.socials.map((social) => social.href),
+};
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#f2ede2" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" hreflang={locale} href={canonicalURL} />
+    <link rel="alternate" hreflang={locale === "es" ? "en" : "es"} href={alternateURL} />
+    <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site)} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} is:inline />
+
+    <link rel="preload" as="font" type="font/woff2" href={fraunces400} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={nunito400} crossorigin />
+    <script is:inline>
+      // Runs before first paint: a returning dark-theme visitor must never
+      // flash light. Everything else about theming lives in scripts/theme.ts;
+      // this only mirrors its storage contract.
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute("content", "#1a1a17");
+        }
+      } catch (e) {}
+
+      // A reload/back-forward restores scroll before initHorizontalScroll's
+      // pin-spacer grows the document (the pinned Projects section renders
+      // unpinned and much shorter until GSAP measures it) — the browser's
+      // own restore then clamps to that short, temporary height and never
+      // retries, stranding the page well above where it actually was.
+      // Opting out here so the main script can restore the real position
+      // itself once that pin-spacer exists (see astro:page-load below).
+      try {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      } catch (e) {}
+
+      // That deferred restore leaves a gap: the browser paints a few frames
+      // at scroll 0 (and one mid-restore) before astro:page-load rebuilds the
+      // pins and scrolls back — a visible flash of the wrong section when
+      // reloading anywhere at or past Projects. When there's a position to
+      // restore, keep the page invisible from before first paint until the
+      // restore lands (class removed in the same frame, see astro:page-load
+      // below). The timeout is a failsafe so a script error can't leave the
+      // page permanently blank. Key shared with the main script's
+      // RELOAD_SCROLL_KEY.
+      try {
+        if (Number(sessionStorage.getItem("reloadScrollY")) > 0) {
+          document.documentElement.classList.add("is-restoring-scroll");
+          setTimeout(function () {
+            document.documentElement.classList.remove("is-restoring-scroll");
+          }, 1500);
+        }
+      } catch (e) {}
+    </script>
+    <style is:inline>
+      /* Inline (not in global.css) so it's guaranteed to apply before first
+         paint in dev too; background stays so the brief hold reads as a calm
+         blank page in the right theme color, not a white flash. */
+      html.is-restoring-scroll body {
+        visibility: hidden;
+      }
+    </style>
+    <ClientRouter />
+  </head>
+  <body>
+    <Cursor />
+    <ClickSpark />
+    <slot />
+
+    <script>
+      import { initSmoothScroll, destroySmoothScroll } from "../scripts/smooth-scroll";
+      import { initReveal, initLineReveal, snapshotRevealState } from "../scripts/reveal";
+      import { initHorizontalScroll } from "../scripts/horizontal-scroll";
+      import { initCursor } from "../scripts/cursor";
+      import { initClickSpark } from "../scripts/click-spark";
+      import { initNav } from "../scripts/nav";
+      import { initNavTheme } from "../scripts/nav-theme";
+      import { initProjectModal } from "../scripts/project-modal";
+      import { initMagnetic } from "../scripts/magnetic";
+      import { initAnchorScroll } from "../scripts/anchor-scroll";
+      import { initViewportHeight } from "../scripts/viewport-height";
+      import { initTheme } from "../scripts/theme";
+      import { initLocalClock } from "../scripts/local-clock";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      import type Lenis from "lenis";
+
+      // These target elements/effects that persist across view transitions
+      // (see transition:persist on <Cursor/> and <ClickSpark/>) or don't
+      // depend on any page-specific markup at all, so — unlike everything
+      // below — they only ever need to run once for the whole session.
+      initViewportHeight();
+      initCursor();
+      initClickSpark();
+      initTheme();
+
+      let lenis: Lenis | null = null;
+      let stopNav: (() => void) | null = null;
+      let stopNavTheme: (() => void) | null = null;
+      let stopLocalClock: (() => void) | null = null;
+      let stopProjectModal: (() => void) | null = null;
+
+      // The language switch is a real navigation to a different URL, which
+      // by default resets scroll to the top — jarring when you're deep in
+      // the page, and it undercuts the crossfade by making it look like a
+      // reload rather than an in-place swap. astro:before-swap fires with
+      // the old page's DOM (and this same script instance, since Astro
+      // transitions don't reload the module) still in place, right before
+      // it's replaced — the last moment scrollY still means the old page.
+      let savedScrollY: number | null = null;
+      // which entrance reveals already played on the outgoing page — the new
+      // page sets those straight to their final state instead of replaying
+      let savedRevealState: boolean[] = [];
+      document.addEventListener("astro:before-swap", () => {
+        savedScrollY = window.scrollY;
+        savedRevealState = snapshotRevealState();
+      });
+
+      // Same stranded-scroll problem as the swap case above, but for a
+      // plain reload/back-forward instead of a language switch: sessionStorage
+      // is what survives an actual navigation (the savedScrollY variable
+      // above doesn't, since the module re-runs from scratch). Saved on
+      // beforeunload rather than continuously — this only needs the value at
+      // the moment the page goes away, and beforeunload does fire for the
+      // language switch too, but astro:before-swap above already captured
+      // that same scrollY into savedScrollY first, so it's a harmless extra.
+      const RELOAD_SCROLL_KEY = "reloadScrollY";
+      window.addEventListener("beforeunload", () => {
+        sessionStorage.setItem(RELOAD_SCROLL_KEY, String(window.scrollY));
+      });
+
+      // Everything tied to the current page's DOM gets (re)wired here. It
+      // tears down the previous run's window/document/ticker-level
+      // listeners first — those aren't scoped to the swapped markup, so
+      // without this they'd stack with every switch instead of replacing.
+      const setupPage = (fromSwap = false) => {
+        stopNav?.();
+        stopNavTheme?.();
+        stopLocalClock?.();
+        stopProjectModal?.();
+        destroySmoothScroll(lenis);
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+
+        lenis = initSmoothScroll();
+        stopNav = initNav(lenis);
+        stopNavTheme = initNavTheme();
+        initMagnetic();
+        initAnchorScroll(lenis);
+        // on a swap, entrances that already played must not replay: the hero
+        // lines just sit in place and initReveal gets told which [data-reveal]
+        // elements were already revealed on the outgoing page
+        initLineReveal(fromSwap);
+        initReveal(fromSwap ? savedRevealState : []);
+        initHorizontalScroll();
+        stopLocalClock = initLocalClock();
+        stopProjectModal = initProjectModal(lenis);
+      };
+
+      // On a ClientRouter swap (the ES/EN language switch), the rebuild has
+      // to happen in astro:after-swap: it runs after the new DOM is in place
+      // but BEFORE the browser paints it (it's inside the view transition's
+      // update callback). Waiting until astro:page-load paints at least one
+      // frame without the ScrollTrigger pin-spacers and at the wrong scroll
+      // position — the height "flicker" on every language switch. The scroll
+      // restore lives here for the same reason, and after it ScrollTrigger
+      // needs a manual update() so the pinned sections' transforms match the
+      // restored position on that same first frame.
+      let rebuiltDuringSwap = false;
+      document.addEventListener("astro:after-swap", () => {
+        rebuiltDuringSwap = true;
+        setupPage(true);
+        ScrollTrigger.refresh();
+        if (savedScrollY !== null) {
+          if (lenis) {
+            // Lenis measured the document before initHorizontalScroll added
+            // its pin-spacers, and its ResizeObserver (which would correct
+            // that) hasn't fired yet — scrollTo clamps to that stale, much
+            // shorter limit, so a restore near the bottom of the page would
+            // land way too high. Re-measure synchronously first.
+            lenis.resize();
+            lenis.scrollTo(savedScrollY, { immediate: true, force: true });
+          } else {
+            window.scrollTo(0, savedScrollY);
+          }
+          ScrollTrigger.update();
+          savedScrollY = null;
+        }
+      });
+
+      // astro:page-load fires after the initial load AND after every swap.
+      // On initial load (no swap happened) it does the first wiring; after a
+      // swap the work is already done, so it only re-measures once fonts and
+      // images have actually settled, since those can change section heights
+      // after first paint.
+      document.addEventListener("astro:page-load", () => {
+        const isFirstLoad = !rebuiltDuringSwap;
+        if (isFirstLoad) {
+          setupPage();
+        }
+        rebuiltDuringSwap = false;
+
+        // Only on a genuine first load — a swap already restored its own
+        // savedScrollY above. history.scrollRestoration is "manual" (set in
+        // <head>) so the browser hasn't touched scroll at all yet; every
+        // call here is a re-assertion of the one true reloaded-from position.
+        const restoreReloadScroll = () => {
+          const stored = sessionStorage.getItem(RELOAD_SCROLL_KEY);
+          const restoreY = stored ? Number(stored) : 0;
+          if (restoreY <= 0) return;
+          if (lenis) {
+            lenis.resize();
+            lenis.scrollTo(restoreY, { immediate: true, force: true });
+          } else {
+            window.scrollTo(0, restoreY);
+          }
+          ScrollTrigger.update();
+        };
+
+        requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+          if (isFirstLoad) restoreReloadScroll();
+          // Un-hides the page held invisible by the inline <head> script
+          // while the restore was pending — same frame as the restore, so
+          // the first thing painted is the correct, pinned view.
+          document.documentElement.classList.remove("is-restoring-scroll");
+        });
+
+        if (isFirstLoad) {
+          // initHorizontalScroll (just wired up by setupPage() above) does
+          // its own ScrollTrigger.refresh() on window "load", once fonts and
+          // images have actually settled — that can shift the Projects pin's
+          // start/distance and silently undo the restore above. Registered
+          // after setupPage() so this listener, and the rAF it schedules,
+          // both run after that one: one more correction against the real,
+          // final measurements.
+          window.addEventListener("load", () => {
+            requestAnimationFrame(() => {
+              ScrollTrigger.refresh();
+              restoreReloadScroll();
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

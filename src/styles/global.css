@@ -1,0 +1,423 @@
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+:root {
+  /* colour: warm bone paper + graphite ink, never pure #000 / #fff */
+  --bone: #f2ede2;
+  --bone-dim: #e8e1d2;
+  --graphite: #1a1a17;
+  --graphite-soft: #26251f;
+
+  --ink: var(--graphite);
+  --ink-70: rgba(26, 26, 23, 0.7);
+  --ink-45: rgba(26, 26, 23, 0.45);
+  --ink-20: rgba(26, 26, 23, 0.14);
+
+  --paper: var(--bone);
+  --paper-70: rgba(242, 237, 226, 0.7);
+  --paper-45: rgba(242, 237, 226, 0.45);
+  --paper-20: rgba(242, 237, 226, 0.16);
+
+  /* used sparingly: a single signature accent, never as a base colour */
+  --accent: #b1573a;
+
+  /* type */
+  --font-display: "Fraunces Variable", "Iowan Old Style", ui-serif, serif;
+  --font-body: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* fluid scale */
+  --fs-display: clamp(3.2rem, 3.2vw + 2.6rem, 8.5rem);
+  --fs-h1: clamp(2.4rem, 2.4vw + 1.8rem, 4.6rem);
+  --fs-h2: clamp(1.8rem, 1.4vw + 1.4rem, 2.75rem);
+  --fs-lead: clamp(1.15rem, 0.5vw + 1rem, 1.5rem);
+  --fs-body: 1rem;
+  --fs-small: 0.8125rem;
+  --fs-label: 0.75rem;
+
+  --container: 1400px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-y: clamp(4rem, 9vw, 8rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: light;
+}
+
+/* Dark theme: the bone/graphite pair swaps roles — "bone" stays the page
+   surface and "graphite" the ink, whatever their actual values, so every
+   component keeps working untouched. The .on-dark contrast sections invert
+   with them (they become light panels on the dark page), which keeps the
+   same contrast rhythm in both themes. Toggled from theme.ts; light is the
+   default and needs no attribute. */
+html[data-theme="dark"] {
+  --bone: #1a1a17;
+  --bone-dim: #22211b;
+  --graphite: #f2ede2;
+  --graphite-soft: #e8e1d2;
+
+  --ink-70: rgba(242, 237, 226, 0.72);
+  --ink-45: rgba(242, 237, 226, 0.48);
+  --ink-20: rgba(242, 237, 226, 0.16);
+
+  --paper-70: rgba(26, 26, 23, 0.7);
+  --paper-45: rgba(26, 26, 23, 0.45);
+  --paper-20: rgba(26, 26, 23, 0.14);
+
+  /* the terracotta needs a touch more light to hold up on graphite */
+  --accent: #c97355;
+
+  color-scheme: dark;
+}
+
+/* Theme-toggle crossfade (View Transitions API). theme.ts adds .theme-vt to
+   <html> only for its own startViewTransition, so this timing can't leak
+   into the ClientRouter's language-switch transition, which uses the same
+   pseudo-elements. A snapshot crossfade keeps every element in lockstep —
+   per-element colour transitions made inherited-colour text chase each
+   ancestor's animated value and lag the page. */
+html.theme-vt::view-transition-old(*),
+html.theme-vt::view-transition-new(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Fallback for browsers without the View Transitions API: while
+   .theme-switching is on <html>, every colour-ish property eases instead of
+   snapping. Only colour properties are listed — transforms/opacity keep
+   their own transitions. Scoped to no-preference so reduced-motion visitors
+   get an instant swap (the generic reduced-motion kill-switch below can't
+   win here: these selectors out-specify its `*`). */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition:
+      background-color 0.6s var(--ease-in-out),
+      border-color 0.6s var(--ease-in-out),
+      color 0.6s var(--ease-in-out),
+      fill 0.6s var(--ease-in-out),
+      stroke 0.6s var(--ease-in-out) !important;
+  }
+}
+
+/* ==========================================================================
+   Reset
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  /* square corners everywhere, deliberately, forever */
+  border-radius: 0 !important;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  font-feature-settings: "ss01" 1, "cv05" 1;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bone);
+}
+
+/* thin, quiet scrollbar — kept functional, never hidden */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bone);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink-20);
+  border: 2px solid var(--bone);
+}
+* {
+  scrollbar-color: var(--ink-20) var(--bone);
+  scrollbar-width: thin;
+}
+
+/* ==========================================================================
+   Type
+   ========================================================================== */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 480;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-70);
+}
+
+.eyebrow::before {
+  content: "";
+  display: block;
+  width: 1.6em;
+  height: 1px;
+  background: currentColor;
+}
+
+/* .eyebrow's own colour is tuned for ink-on-paper; on a .on-dark section
+   (paper on graphite) that same value reads as near-invisible dark-on-dark */
+.on-dark .eyebrow {
+  color: var(--paper-70);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   Layout helpers
+   ========================================================================== */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-y);
+}
+
+.hairline {
+  border-top: 1px solid var(--ink-20);
+}
+
+.on-dark {
+  background: var(--graphite);
+  color: var(--bone);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* subtle paper grain so flat colour fields don't read as a plain css gradient */
+.grain {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.on-dark .grain {
+  mix-blend-mode: overlay;
+  opacity: 0.08;
+}
+
+/* ==========================================================================
+   Buttons / links
+   ========================================================================== */
+.btn {
+  --btn-fg: var(--ink);
+  --btn-bg: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9em 1.6em;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 1px solid currentColor;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.45s var(--ease-in-out);
+  /* a button's label is UI chrome, not content — nothing worth copy-pasting,
+     so a drag/click shouldn't leave it visually selected */
+  user-select: none;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: translateY(101%);
+  transition: transform 0.45s var(--ease-in-out);
+  z-index: -1;
+}
+
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: translateY(0);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  color: var(--bone);
+}
+
+.btn.btn--invert {
+  --btn-fg: var(--bone);
+}
+.btn.btn--invert::before {
+  background: var(--bone);
+}
+.btn.btn--invert:hover,
+.btn.btn--invert:focus-visible {
+  color: var(--graphite);
+}
+
+.link-underline {
+  position: relative;
+  display: inline-block;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.08em;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.18);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   Reveal animation hooks (state set by GSAP; CSS defines the resting state
+   so content is not invisible if JS fails to load)
+   ========================================================================== */
+[data-reveal] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
+/* the hero title's per-letter mask reveal has no [data-reveal] wrapper of
+   its own — without this it paints fully visible, then GSAP's immediateRender
+   snaps it to its hidden "from" state a beat later, reading as a flash */
+[data-line-reveal] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-line-reveal] {
+    opacity: 0;
+  }
+}
+
+/* fine-pointer only: hide the native cursor for the custom cursor treatment.
+   any-hover/any-pointer (not hover/pointer) so this stays in sync with the
+   same query cursor.ts gates on — otherwise a hybrid device (touchscreen
+   laptop with a mouse attached) could enable the custom arrow via JS while
+   this left the native OS cursor visible too. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button {
+    cursor: none;
+  }
+
+  /* Fallback only: cursor.ts promotes the arrow into the top layer via the
+     Popover API so it stays above an open <dialog> (also top-layer) — see
+     bringCursorToFront. Browsers without Popover API support never make
+     that promotion, so the arrow would stay hidden behind the dialog with
+     nothing else visible; give those back the native cursor there instead. */
+  @supports not selector(:popover-open) {
+    html.has-custom-cursor dialog {
+      cursor: auto;
+    }
+
+    html.has-custom-cursor dialog a,
+    html.has-custom-cursor dialog button {
+      cursor: pointer;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

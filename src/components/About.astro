@@ -1,0 +1,148 @@
+---
+import { getDict, defaultLocale } from "../i18n";
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const { profile, ui } = getDict(locale);
+---
+
+<section class="about" id="about">
+  <div class="container about__grid">
+    <div class="about__intro">
+      <p class="eyebrow" data-reveal>{ui.about.eyebrow}</p>
+      <h2 data-reveal data-reveal-delay="0.1" transition:name="about-heading" transition:animate="fade">
+        {ui.about.headingPrefix} <em>{ui.about.headingEm}</em>.
+      </h2>
+      {profile.bio.map((paragraph, i) => (
+        <p class="about__bio" data-reveal data-reveal-delay={0.2 + i * 0.1}>
+          {paragraph}
+        </p>
+      ))}
+
+      <div class="about__next" data-reveal data-reveal-delay="0.4">
+        <p class="eyebrow">{ui.about.nextEyebrow}</p>
+        <a class="link-underline" href="#work">{ui.about.nextLink}</a>
+      </div>
+    </div>
+
+    <ul class="about__values" data-reveal data-reveal-group>
+      {
+        profile.values.map((value) => (
+          <li class="about__value">
+            <span class="about__value-num" aria-hidden="true">
+              {value.index}
+            </span>
+            <div class="about__value-copy">
+              <h3>{value.title}</h3>
+              <p>{value.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    position: relative;
+    background: var(--bone);
+    padding-block: var(--section-y);
+    border-top: 1px solid var(--ink-20);
+  }
+
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .about__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .about__intro h2 {
+    margin-top: 0.25rem;
+    font-size: var(--fs-h1);
+    max-width: 16ch;
+  }
+
+  .about__intro h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .about__bio {
+    color: var(--ink-70);
+    max-width: 30rem;
+  }
+
+  .about__next {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .about__next {
+      /* the value list usually runs taller than the intro copy — stretching
+         the intro column (grid default align-items) to match and anchoring
+         this block to its bottom instead of leaving dead space beneath it */
+      margin-top: auto;
+      padding-top: 2rem;
+    }
+  }
+
+  .about__values {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .about__value {
+    display: flex;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding-block: clamp(2rem, 5vw, 3rem);
+  }
+
+  .about__value + .about__value {
+    border-top: 1px solid var(--ink-20);
+  }
+
+  .about__value-num {
+    flex: 0 0 auto;
+    width: clamp(3.5rem, 8vw, 5.5rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .about__value-copy h3 {
+    font-size: var(--fs-h2);
+  }
+
+  .about__value-copy p {
+    margin-top: 0.75rem;
+    color: var(--ink-70);
+    max-width: 34rem;
+  }
+
+  @media (max-width: 899px) {
+    .about__grid {
+      grid-template-columns: 1fr;
+      gap: clamp(2.5rem, 8vw, 3.5rem);
+    }
+
+    .about__value {
+      gap: 1.25rem;
+      padding-block: clamp(1.5rem, 5vw, 2.25rem);
+    }
+
+    .about__value-num {
+      width: auto;
+      font-size: clamp(2rem, 9vw, 2.75rem);
+    }
+  }
+</style>

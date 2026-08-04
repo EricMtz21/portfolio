@@ -1,0 +1,473 @@
+---
+import { Icon } from "astro-icon/components";
+import { getDict, defaultLocale } from "../i18n";
+import { techIcons } from "../data/tech-icons";
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const { projects, ui } = getDict(locale);
+---
+
+<section class="work" id="work" data-horizontal data-horizontal-snap>
+  <div class="work__viewport">
+    <div class="work__track" data-horizontal-track>
+      <article class="work__panel work__panel--intro">
+        <p class="eyebrow">{ui.projects.eyebrow}</p>
+        <h2 transition:name="projects-heading" transition:animate="fade">{ui.projects.heading}</h2>
+      </article>
+
+      {
+        projects.map((project) => (
+          <article class="work__panel work__panel--project">
+            <span class="num work__index">{project.index}</span>
+
+            <button
+              type="button"
+              class="work__media"
+              data-project-trigger={project.index}
+              aria-haspopup="dialog"
+            >
+              {project.image ? (
+                <img src={project.image} alt={project.title} loading="lazy" />
+              ) : (
+                <span class="work__placeholder">
+                  <span>{ui.projects.imagePlaceholder}</span>
+                </span>
+              )}
+            </button>
+
+            <div class="work__title-row">
+              <h3>{project.title}</h3>
+              <span class="num work__year">{project.year}</span>
+            </div>
+            <p class="work__category">{project.category}</p>
+            <p class="work__description">{project.description}</p>
+
+            <ul class="work__tags">
+              {project.tags.map((tag) => (
+                <li>
+                  {techIcons[tag] && <Icon name={techIcons[tag]} />}
+                  {tag}
+                </li>
+              ))}
+            </ul>
+
+            <button type="button" class="work__breakdown-btn link-underline" data-project-trigger={project.index}>
+              {ui.projects.viewBreakdown}
+            </button>
+          </article>
+        ))
+      }
+
+      <article class="work__panel work__panel--end">
+        <p class="eyebrow">{ui.projects.ctaEyebrow}</p>
+        <h3>{ui.projects.ctaHeading}</h3>
+        <a class="btn" href="#contact">{ui.projects.ctaButton}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script
+  is:inline
+  type="application/json"
+  data-project-data
+  set:html={JSON.stringify(
+    projects.map((p) => ({
+      index: p.index,
+      title: p.title,
+      category: p.category,
+      description: p.description,
+      href: p.href && p.href !== "#" ? p.href : null,
+      image: p.image ?? null,
+      problems: p.problems ?? [],
+      result: p.result ?? null,
+    }))
+  ).replace(/</g, "\\u003c")}
+/>
+
+<dialog class="work__dialog" data-project-dialog data-lenis-prevent aria-labelledby="work-dialog-title">
+  <button type="button" class="work__dialog-close" data-project-dialog-close aria-label={ui.projects.close}>
+    <span aria-hidden="true"></span>
+  </button>
+  <div class="work__dialog-scroll">
+    <img class="work__dialog-image" data-project-dialog-image alt="" hidden />
+    <div class="work__dialog-body">
+      <div class="work__dialog-title-row">
+        <p class="eyebrow" data-project-dialog-category></p>
+        <a
+          class="work__dialog-link link-underline"
+          data-project-dialog-link
+          target="_blank"
+          rel="noreferrer"
+          hidden
+        >
+          {ui.projects.visitSite}
+        </a>
+      </div>
+      <h3 id="work-dialog-title" data-project-dialog-title></h3>
+      <p class="work__dialog-summary" data-project-dialog-summary></p>
+      <div class="work__dialog-problems" data-project-dialog-problems></div>
+      <div class="work__dialog-result" data-project-dialog-result hidden>
+        <p class="work__dialog-result-label">{ui.projects.resultLabel}</p>
+        <p class="work__dialog-result-text" data-project-dialog-result-text></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .work {
+    position: relative;
+    background: var(--bone);
+  }
+
+  .work__viewport {
+    height: calc(var(--vh, 1vh) * 100);
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--ink-20);
+    border-bottom: 1px solid var(--ink-20);
+  }
+
+  .work__track {
+    display: flex;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .work__panel {
+    flex: 0 0 auto;
+    width: min(88vw, 30rem);
+    padding: clamp(2rem, 6vw, 4rem) clamp(1.75rem, 5vw, 3rem);
+    border-right: 1px solid var(--ink-20);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.1rem;
+  }
+
+  .work__panel:first-child {
+    border-left: 1px solid var(--ink-20);
+  }
+
+  .work__panel--intro {
+    width: min(92vw, 34rem);
+  }
+
+  .work__panel--intro h2 {
+    font-size: var(--fs-h1);
+    margin-top: 0.5rem;
+  }
+
+  .work__panel--project {
+    gap: 1rem;
+  }
+
+  .work__index {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--ink-45);
+  }
+
+  .work__media {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: clamp(8rem, 24vh, 13rem);
+    padding: 0;
+    border: none;
+    background-color: var(--bone-dim);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--ink-20) 0,
+      var(--ink-20) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+    overflow: hidden;
+    /* no local cursor: pointer here — the button reset in global.css
+       already gives that by default, and declaring it again on this
+       Astro-scoped class would out-specify html.has-custom-cursor button
+       (its injected scoping attribute counts as an extra class selector),
+       leaving the native hand cursor visible next to the custom arrow */
+  }
+
+  .work__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .work__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 1rem;
+  }
+
+  .work__placeholder span {
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-45);
+  }
+
+  .work__title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .work__title-row h3 {
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
+  }
+
+  .work__year {
+    color: var(--ink-45);
+    font-size: var(--fs-small);
+  }
+
+  .work__category {
+    font-size: var(--fs-small);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-45);
+  }
+
+  .work__description {
+    color: var(--ink-70);
+    /* pinned to exactly 3 lines both ways: line-clamp caps long
+       translations so they can't push the tags row past the panel's
+       bottom hairline, and min-height reserves that same 3-line block for
+       short ones — otherwise the media/title/tags above and below fall at
+       different heights panel to panel, reading as a staggered grid. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.5em * 3);
+  }
+
+  .work__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .work__tags li {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.35em 0.7em;
+    border: 1px solid var(--ink-20);
+    color: var(--ink-70);
+  }
+
+  .work__tags li svg {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  .work__panel--end {
+    width: min(70vw, 22rem);
+    align-items: flex-start;
+  }
+
+  .work__breakdown-btn {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-small);
+    color: var(--ink);
+  }
+
+  .work__dialog {
+    width: min(90vw, 42rem);
+    margin: auto;
+    border: 1px solid var(--ink-20);
+    background: var(--bone);
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    /* clips the image's square corners to the dialog's own edges; the
+       scrolling and padding live one level in, on .work__dialog-scroll /
+       .work__dialog-body, specifically so the image isn't sized against a
+       box whose width the scrollbar has already eaten into (that mismatch
+       is what left a gap on the image's right edge) */
+    overflow: hidden;
+    transition:
+      opacity 0.25s var(--ease-out),
+      transform 0.25s var(--ease-out),
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+
+  .work__dialog-scroll {
+    max-height: min(85vh, 42rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .work__dialog-body {
+    padding: clamp(1.75rem, 5vw, 3rem);
+  }
+
+  .work__dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .work__dialog[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+
+  .work__dialog::backdrop {
+    background: rgba(17, 17, 15, 0.55);
+    opacity: 0;
+    transition:
+      opacity 0.25s var(--ease-out),
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+
+  .work__dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .work__dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .work__dialog-image {
+    display: block;
+    width: 100%;
+    height: clamp(10rem, 32vh, 18rem);
+    object-fit: cover;
+  }
+
+  .work__dialog-close {
+    position: absolute;
+    top: clamp(1.25rem, 3vw, 2rem);
+    right: clamp(1.25rem, 3vw, 2rem);
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--ink-20);
+    /* opaque (not "none"): the button sits on top of the dialog image, so it
+       needs its own backdrop to stay legible over whatever the photo shows */
+    background: var(--bone);
+  }
+
+  .work__dialog-close span {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .work__dialog-close span::before,
+  .work__dialog-close span::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.9rem;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .work__dialog-close span::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .work__dialog-close span::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  .work__dialog-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .work__dialog-link {
+    font-size: var(--fs-small);
+    color: var(--ink-70);
+    white-space: nowrap;
+  }
+
+  .work__dialog [data-project-dialog-title] {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-top: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding-right: 2.5rem;
+  }
+
+  .work__dialog-summary {
+    color: var(--ink-70);
+    margin-bottom: 1.5rem;
+  }
+
+  .work__dialog-problems {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .work__dialog-problem {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--ink-20);
+  }
+
+  .work__dialog-problem-q {
+    font-size: var(--fs-small);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-45);
+    margin-bottom: 0.4rem;
+  }
+
+  .work__dialog-problem-a {
+    color: var(--ink-70);
+  }
+
+  .work__dialog-result {
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--ink-20);
+  }
+
+  .work__dialog-result-label {
+    font-size: var(--fs-small);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-45);
+    margin-bottom: 0.4rem;
+  }
+
+  .work__dialog-result-text {
+    color: var(--ink-70);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work__dialog,
+    .work__dialog::backdrop {
+      transition: none;
+    }
+  }
+</style>
