@@ -38,7 +38,6 @@ export type UiStrings = {
     scrollLabel: string;
     localTimeLabel: string;
     indexLabel: string;
-    stackLabel: string;
   };
   about: {
     eyebrow: string;
@@ -51,6 +50,8 @@ export type UiStrings = {
     eyebrow: string;
     heading: string;
     imagePlaceholder: string;
+    introHint: string;
+    scrollCue: string;
     ctaEyebrow: string;
     ctaHeading: string;
     ctaButton: string;
@@ -67,6 +68,7 @@ export type UiStrings = {
     headingEm: string;
     copy: string;
     download: string;
+    stackLabel: string;
   };
   contact: {
     eyebrow: string;

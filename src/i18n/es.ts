@@ -22,10 +22,13 @@ export const es: Dictionary = {
       { label: "X / Twitter", href: "https://x.com/EricMtzDev" },
     ],
 
+    // Same order the sections appear in on the page — the hero renders this
+    // list as a numbered "Índice", so a different order would number them
+    // against the actual scroll sequence.
     nav: [
+      { label: "CV", href: "#resume" },
       { label: "Sobre mí", href: "#about" },
       { label: "Proyectos", href: "#work" },
-      { label: "CV", href: "#resume" },
       { label: "Contacto", href: "#contact" },
     ],
 
@@ -258,7 +261,6 @@ export const es: Dictionary = {
       scrollLabel: "Desplázate",
       localTimeLabel: "Hora local · México",
       indexLabel: "Índice",
-      stackLabel: "Mi stack",
     },
     about: {
       eyebrow: "Sobre mí",
@@ -271,6 +273,8 @@ export const es: Dictionary = {
       eyebrow: "Proyectos",
       heading: "Mi trabajo",
       imagePlaceholder: "Imagen del proyecto",
+      introHint: "Sigue bajando para recorrer los proyectos ↓",
+      scrollCue: "Sigue bajando",
       ctaEyebrow: "¿Y ahora?",
       ctaHeading: "Trabajemos juntos",
       ctaButton: "Contactar",
@@ -287,6 +291,7 @@ export const es: Dictionary = {
       headingEm: "en un solo archivo",
       copy: "Si prefieres una vista rápida de mi experiencia, formación y stack, descarga el PDF.",
       download: "Descargar CV",
+      stackLabel: "Mi stack",
     },
     contact: {
       eyebrow: "¿Trabajamos juntos?",

@@ -22,10 +22,13 @@ export const en: Dictionary = {
       { label: "X / Twitter", href: "https://x.com/EricMtzDev" },
     ],
 
+    // Same order the sections appear in on the page — the hero renders this
+    // list as a numbered "Index", so a different order would number them
+    // against the actual scroll sequence.
     nav: [
+      { label: "Resume", href: "#resume" },
       { label: "About", href: "#about" },
       { label: "Projects", href: "#work" },
-      { label: "Resume", href: "#resume" },
       { label: "Contact", href: "#contact" },
     ],
 
@@ -251,7 +254,6 @@ export const en: Dictionary = {
       scrollLabel: "Scroll",
       localTimeLabel: "Local time · Mexico",
       indexLabel: "Index",
-      stackLabel: "My stack",
     },
     about: {
       eyebrow: "About",
@@ -264,6 +266,8 @@ export const en: Dictionary = {
       eyebrow: "Projects",
       heading: "My work",
       imagePlaceholder: "Project image",
+      introHint: "Keep scrolling down to move through the projects ↓",
+      scrollCue: "Keep scrolling",
       ctaEyebrow: "What's next?",
       ctaHeading: "Let's work together",
       ctaButton: "Get in touch",
@@ -280,6 +284,7 @@ export const en: Dictionary = {
       headingEm: "in a single file",
       copy: "If you'd rather get the short version of my experience, education, and stack, download the PDF.",
       download: "Download Resume",
+      stackLabel: "My stack",
     },
     contact: {
       eyebrow: "Want to work together?",

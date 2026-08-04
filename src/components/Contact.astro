@@ -6,7 +6,8 @@ const { profile, ui } = getDict(locale);
 const year = "2026";
 ---
 
-<section class="contact" id="contact">
+<section class="contact on-dark" id="contact">
+  <div class="grain"></div>
   <div class="container">
     <p class="eyebrow" data-reveal transition:name="contact-eyebrow" transition:animate="fade">
       {ui.contact.eyebrow}
@@ -98,6 +99,9 @@ const year = "2026";
     justify-content: space-between;
     gap: 0.75rem;
     font-size: var(--fs-label);
-    color: var(--ink-45);
+    /* paper-, not ink-, tokens: this is the closing dark panel (a light one
+       once the dark theme swaps the pair), same treatment as .resume */
+    color: var(--paper-45);
+    border-color: var(--paper-20);
   }
 </style>

@@ -68,6 +68,63 @@ export function initHorizontalScroll() {
     };
     computeSnapPoints();
 
+    // Optional readouts: a fill that tracks how far through the sideways run
+    // the user is, an item counter, and the "keep scrolling" cue that has to
+    // disappear once the track visibly moves.
+    const progressFill = section.querySelector<HTMLElement>("[data-horizontal-progress]");
+    const countEl = section.querySelector<HTMLElement>("[data-horizontal-count]");
+    const cue = section.querySelector<HTMLElement>("[data-horizontal-cue]");
+    const items = Array.from(track.querySelectorAll<HTMLElement>("[data-horizontal-item]"));
+    const setFill = progressFill ? gsap.quickSetter(progressFill, "scaleX") : null;
+    let itemCenters: number[] = [];
+    let lastCount = -1;
+
+    // Measured on refresh rather than per scroll tick: reading offsetLeft
+    // inside onUpdate would flush layout on every frame of the scrub.
+    const measureItems = () => {
+      itemCenters = items.map((item) => item.offsetLeft + item.offsetWidth / 2);
+    };
+    measureItems();
+
+    const reportProgress = (progress: number) => {
+      const d = getDistance();
+      const h = getHold();
+      const total = d + h * 2;
+      // Progress through the slide itself, with the opening/closing holds
+      // discounted — otherwise the rail creeps forward while the track is
+      // still parked, which is the exact confusion this is meant to fix.
+      const slide = d > 0 && total > 0 ? gsap.utils.clamp(0, 1, (progress * total - h) / d) : 0;
+
+      setFill?.(slide);
+      cue?.classList.toggle("is-hidden", slide > 0.02);
+
+      if (countEl && itemCenters.length) {
+        // Reading point that sweeps from the first item's center to the
+        // last one's as the run advances, landing on whichever item it's
+        // nearest. Anchoring it to the items instead of the viewport's
+        // middle is what keeps the counter honest on wide screens: there
+        // several panels share the screen and item 02 already sits dead
+        // center before the track has moved at all, which read as the
+        // counter starting at 02.
+        const firstCenter = itemCenters[0];
+        const lastCenter = itemCenters[itemCenters.length - 1];
+        const reading = firstCenter + (lastCenter - firstCenter) * slide;
+        let nearest = 0;
+        let best = Infinity;
+        itemCenters.forEach((itemCenter, i) => {
+          const gap = Math.abs(itemCenter - reading);
+          if (gap < best) {
+            best = gap;
+            nearest = i;
+          }
+        });
+        if (nearest !== lastCount) {
+          lastCount = nearest;
+          countEl.textContent = String(nearest + 1).padStart(2, "0");
+        }
+      }
+    };
+
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: section,
@@ -77,7 +134,12 @@ export function initHorizontalScroll() {
         pin: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onRefresh: computeSnapPoints,
+        onRefresh: (self) => {
+          computeSnapPoints();
+          measureItems();
+          reportProgress(self.progress);
+        },
+        onUpdate: (self) => reportProgress(self.progress),
         snap: snapEnabled
           ? {
               snapTo: (value: number) =>
