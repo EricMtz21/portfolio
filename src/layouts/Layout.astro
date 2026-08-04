@@ -7,6 +7,7 @@ import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import Cursor from "../components/Cursor.astro";
 import ClickSpark from "../components/ClickSpark.astro";
+import Analytics from "@vercel/analytics/astro";
 import { getDict, defaultLocale } from "../i18n";
 
 // Preloaded via ?url (not a hardcoded /fonts path) so Vite resolves the
@@ -24,8 +25,10 @@ interface Props {
 const locale = Astro.currentLocale ?? defaultLocale;
 const { profile, ui } = getDict(locale);
 
-const { title = `${profile.name} — ${locale === "es" ? "Portafolio" : "Portfolio"}`, description = ui.meta.description } =
-  Astro.props;
+const {
+  title = `${profile.name} — ${locale === "es" ? "Portafolio" : "Portfolio"}`,
+  description = ui.meta.description,
+} = Astro.props;
 
 // Single-page site: the only routes are "/" (es) and "/en/" (en), so the
 // alternate-language URL is just the other of those two — no need to derive
@@ -61,8 +64,16 @@ const personSchema = {
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" hreflang={locale} href={canonicalURL} />
-    <link rel="alternate" hreflang={locale === "es" ? "en" : "es"} href={alternateURL} />
-    <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site)} />
+    <link
+      rel="alternate"
+      hreflang={locale === "es" ? "en" : "es"}
+      href={alternateURL}
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL("/", Astro.site)}
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -76,10 +87,26 @@ const personSchema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} is:inline />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(personSchema)}
+      is:inline
+    />
 
-    <link rel="preload" as="font" type="font/woff2" href={fraunces400} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={nunito400} crossorigin />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={fraunces400}
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={nunito400}
+      crossorigin
+    />
     <script is:inline>
       // Runs before first paint: a returning dark-theme visitor must never
       // flash light. Everything else about theming lives in scripts/theme.ts;
@@ -100,7 +127,8 @@ const personSchema = {
       // Opting out here so the main script can restore the real position
       // itself once that pin-spacer exists (see astro:page-load below).
       try {
-        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        if ("scrollRestoration" in history)
+          history.scrollRestoration = "manual";
       } catch (e) {}
 
       // That deferred restore leaves a gap: the browser paints a few frames
@@ -132,13 +160,21 @@ const personSchema = {
     <ClientRouter />
   </head>
   <body>
+    <Analytics />
     <Cursor />
     <ClickSpark />
     <slot />
 
     <script>
-      import { initSmoothScroll, destroySmoothScroll } from "../scripts/smooth-scroll";
-      import { initReveal, initLineReveal, snapshotRevealState } from "../scripts/reveal";
+      import {
+        initSmoothScroll,
+        destroySmoothScroll,
+      } from "../scripts/smooth-scroll";
+      import {
+        initReveal,
+        initLineReveal,
+        snapshotRevealState,
+      } from "../scripts/reveal";
       import { initHorizontalScroll } from "../scripts/horizontal-scroll";
       import { initCursor } from "../scripts/cursor";
       import { initClickSpark } from "../scripts/click-spark";
