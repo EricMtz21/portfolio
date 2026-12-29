@@ -1,28 +1,40 @@
 {
   "name": "portfolio",
   "type": "module",
-  "version": "1.0.1",
+  "version": "2.0.0",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=22.12.0"
+    "bun": ">=1.5.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "dev": "bun x --bun astro dev",
+    "build": "bun x --bun astro build",
+    "preview": "bun x --bun astro preview",
+    "astro": "bun x --bun astro",
+    "check": "bun x --bun astro check",
+    "room:atlas": "bun scripts/render-atlas.mjs",
+    "room:assets": "bun scripts/build-room.mjs",
+    "room:poster": "bun scripts/poster.mjs",
+    "test:e2e": "bun scripts/e2e.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/nunito": "^5.3.0",
-    "@fontsource/rowdies": "^5.3.0",
+    "@fontsource-variable/google-sans": "^6.0.1",
+    "@fontsource/press-start-2p": "^6.0.0",
+    "@fontsource/short-stack": "^6.0.0",
+    "@fontsource/sniglet": "^6.0.0",
     "@iconify-json/simple-icons": "^1.2.92",
     "@vercel/analytics": "^2.0.1",
-    "astro": "^7.1.6",
+    "astro": "^7.5.4",
     "astro-icon": "^1.1.5",
     "gsap": "^3.15.0",
-    "lenis": "^1.3.25"
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "playwright-core": "^1.62.1"
+    "@astrojs/check": "^0.9.12",
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.62.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
   }
 }

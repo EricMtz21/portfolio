@@ -12,11 +12,11 @@ Construyo productos digitales *cuidados en el detalle*, del diseño al código.
 
 <br>
 
-![Portada del sitio](docs/preview-light.jpg)
+![Portada del sitio](docs/preview-room.jpg)
 
 <br>
 
-Este repositorio es mi portafolio: un sitio de una sola página, bilingüe, donde presento seis proyectos que llevé de la idea a producción. Abajo está el recorrido — primero el trabajo, después cómo está construido el sitio en sí.
+Este repositorio es mi portafolio: un cuarto en 3D, bilingüe, donde presento seis proyectos que llevé de la idea a producción. Abajo está el recorrido — primero el trabajo, después cómo está construido el sitio en sí.
 
 ---
 
@@ -74,40 +74,45 @@ Punto de venta local para pequeños comercios: registro de productos, lectura po
 
 ## El sitio, por dentro
 
-<table>
-<tr>
-<td width="50%"><img src="docs/preview-light.jpg" alt="Tema claro"></td>
-<td width="50%"><img src="docs/preview-dark.jpg" alt="Tema oscuro"></td>
-</tr>
-</table>
+El portafolio es un cuarto en 3D, con objetos redondeados tipo arcilla, que descansa sobre un campo de agave azul, con un caminito de tierra y una troca vieja. Al entrar, el visitante elige cómo recorrerlo (**con scroll** o **por su cuenta**, tocando objetos) y con qué luz. También hay una versión normal **sin 3D**, que es la misma página HTML y la que se muestra si el navegador no tiene WebGL o JavaScript.
 
-Está hecho con **Astro**, sin ningún framework de UI: el HTML se genera estático y toda la interactividad son módulos TypeScript propios (~700 líneas) más GSAP y Lenis. No hay React en el bundle, ni Tailwind — los estilos son CSS puro con custom properties.
+**Casi todo responde.** Las cortinas se cierran, la hoja del cuaderno se pasa, los gatos mueven la cola, el teclado se teclea solo y la lámpara de la esquina tiembla con todo y su luz. Cada pieza móvil es un grupo aparte en Blender con su propio pivote; las telas, las colas y la hoja se doblan en el vertex shader. En modo libre, la rueda (o pellizcar) acerca la cámara hacia donde apuntas y con WASD te mueves. Los controles vienen en tablitas de madera que cuelgan de la nube y son parte de la escena, así que giran con ella y la pared las tapa (`world/boards.ts`; si la pantalla es angosta cuelgan del menú); cada una se tacha cuando la pruebas y al final se recogen solas. En celular hay una barra con las secciones abajo, cada deslizamiento avanza una hoja (scroll snap) y el detalle de cada proyecto se abre en una hoja a pantalla completa. Con `prefers-reduced-motion` no hay movimiento continuo.
 
-![Sección de proyectos con scroll horizontal](docs/preview-projects.jpg)
+**Iluminación global horneada que se puede teñir.** No hay luces en tiempo real. Cycles calcula seis mapas de luz en escala de grises, uno por grupo de lámparas (techo, piso, buró, LED, cielo y series), y se empacan de tres en tres en los canales RGB de una textura. El shader multiplica cada canal por el color y la potencia de su lámpara: cambiar de naranja a cyberpunk es mover seis uniforms, sin sombras dinámicas ni recalcular nada.
 
-Algunas decisiones que me interesaron resolver bien:
+**Los textos viven en los objetos.** El diario de la cama, las notas del corcho, el monitor, la hoja del CV y la carta son HTML real: Blender exporta el plano de cada superficie y en cada cuadro se proyecta con `matrix3d`, así que se puede leer, seleccionar, traducir y recorrer con teclado. Sin 3D, ese mismo HTML es una página común. Three.js se descarga aparte y nunca bloquea el contenido.
 
-**Scroll horizontal con snap.** La sección de proyectos se fija en pantalla y el track se desplaza lateralmente conforme haces scroll vertical, deteniéndose en el proyecto más cercano al soltar. Abre y cierra con una pausa deliberada, para que el primer tick de scroll no arrastre el proyecto 01 antes de que alcances a verlo. Funciona igual con rueda de mouse que con swipe táctil.
+**La cámara se adapta a la pantalla.** Cada parada define los metros que deben verse, no un campo de visión. A partir de eso se calcula el encuadre para cualquier proporción. En el celular se lee una hoja a la vez y los proyectos pasan del monitor a la tableta.
 
-**Cambio de tema con crossfade real.** Corre sobre la View Transitions API, de modo que toda la página transiciona como dos instantáneas coherentes. Con transiciones CSS por elemento no funcionaba: el texto que *hereda* su color persigue el valor animado de cada ancestro cuadro por cuadro, y el texto anidado profundo terminaba desfasado del resto por el doble de tiempo. Un script inline en el `<head>` reaplica el tema guardado antes del primer paint, así que nadie ve un destello blanco al recargar.
+**Rendimiento.** Caras que ninguna cámara ve eliminadas, geometría con Meshopt, mapas de luz en AVIF 4:4:4 con versión ligera para móvil, resolución dinámica si el equipo no alcanza la velocidad y pausa total cuando la pestaña no está visible.
 
-**Cambio de idioma sin recargar.** Español en `/`, inglés en `/en/`, con `ClientRouter` de Astro: cambiar de idioma conserva tu posición de scroll, el estado de los pins y las animaciones que ya se reprodujeron — se siente como un intercambio en el lugar, no como una navegación.
+**Accesibilidad.** Los objetos del cuarto también son botones reales, el foco viaja con las hojas, `Esc` regresa y `prefers-reduced-motion` cambia los viajes de cámara por cortes.
 
-**Restauración de scroll a prueba de pins.** Los pin-spacers de GSAP casi duplican la altura del documento, y el navegador restauraba el scroll antes de que existieran, recortándolo y pintando la sección equivocada durante unos cuadros. Ahora la página se mantiene oculta hasta que los pins se reconstruyen y el scroll vuelve a su lugar: el primer cuadro visible es exactamente lo que estabas viendo.
-
-**Contenido completamente tipado y bilingüe.** Ni un solo texto está escrito dentro de un componente. Todo vive en dos diccionarios que implementan el mismo tipo `Dictionary`, así que agregar un campo en español obliga a TypeScript a exigirlo también en inglés — es imposible desincronizar los idiomas sin que falle el build.
-
-**Detalles.** Cursor personalizado, chispas al hacer clic, botones magnéticos, reloj local en vivo, revelados al hacer scroll y modales de proyecto sobre `<dialog>` nativo. Todo respeta `prefers-reduced-motion`: el scroll suave se desactiva, los revelados se aplican de inmediato y el crossfade se vuelve instantáneo.
+**Detalles.** El reloj de pared marca la hora real de México, con segundero; los dos gatos duermen, respiran y contestan, cada foto del panel perforado abre su proyecto, una lámpara de atardecer proyecta en la pared un halo que cambia con la luz elegida, la PC se ilumina con la luz elegida, el tocadiscos pone lo-fi generado con WebAudio, las lámparas se apagan al tocarlas y el monitor muestra el proyecto que estás leyendo.
 
 | | |
 | :-- | :-- |
 | **Framework** | [Astro 7](https://astro.build), salida estática |
-| **Animación** | [GSAP](https://gsap.com) + ScrollTrigger |
-| **Scroll** | [Lenis](https://lenis.darkroom.engineering), solo en punteros finos |
-| **Estilos** | CSS con custom properties |
-| **Tipografías** | Fraunces, Nunito y Rowdies (self-hosted) |
-| **Iconos** | [astro-icon](https://www.astroicon.dev) + Simple Icons |
+| **3D** | [Three.js](https://threejs.org), escena y horneado en [Blender](https://www.blender.org) |
+| **Animación** | [GSAP](https://gsap.com) |
+| **Tipografías** | Sniglet en los textos y Press Start 2P en títulos y menús (self-hosted) |
 | **Lenguaje** | TypeScript |
+
+### Cambiar algo del cuarto
+
+| Quiero cambiar | Archivo | Después |
+| :-- | :-- | :-- |
+| Colores de cada luz | `src/scripts/world/config.ts` (`MOODS` y `SUNSETS`) | nada |
+| Encuadres de cámara | `src/scripts/world/config.ts` (`VIEWS` y `TOUR`) | nada |
+| Fotos del panel, teclas, libros | `art/textures/atlas.html` | `bun run room:atlas` y `bun run room:assets` |
+| Vidrio, lámparas y halos | `src/scripts/world/materials.ts` | nada |
+| Muebles, objetos y campo | `art/blender/build_room.py`, `props.py` y `garden.py` | ejecutarlo en Blender, hornear y `bun run room:assets` |
+
+Para hornear, con la escena guardada en `art/blender/room.blend`:
+
+```sh
+blender -b art/blender/room.blend -P art/blender/bake_export.py -- art/bake art/bake 256
+```
 
 ---
 
@@ -116,16 +121,16 @@ Algunas decisiones que me interesaron resolver bien:
 
 <br>
 
-Requiere Node.js 22.12 o superior.
+Requiere [Bun](https://bun.sh) 1.5 o superior.
 
 ```sh
-npm install
-npm run dev      # localhost:4321
-npm run build    # sitio estático en dist/
-npm run preview  # sirve el build de producción
+bun install
+bun run dev      # localhost:4321
+bun run build    # sitio estático en dist/
+bun run preview  # sirve el build de producción
 ```
 
-El contenido vive en [`src/i18n/es.ts`](src/i18n/es.ts) y [`src/i18n/en.ts`](src/i18n/en.ts), ambos bajo el tipo de [`src/i18n/types.ts`](src/i18n/types.ts). Los tokens de diseño están al inicio de [`src/styles/global.css`](src/styles/global.css), con el set completo duplicado bajo `[data-theme="dark"]`. La URL canónica, los `hreflang` y el JSON-LD salen de `site` en [`astro.config.mjs`](astro.config.mjs).
+El contenido vive en [`src/i18n/es.ts`](src/i18n/es.ts) y [`src/i18n/en.ts`](src/i18n/en.ts), ambos bajo el tipo de [`src/i18n/types.ts`](src/i18n/types.ts). Los colores de la interfaz están al inicio de [`src/styles/global.css`](src/styles/global.css). Con el servidor de desarrollo encendido, `bun run test:e2e` prueba los recorridos en Chrome.
 
 </details>
 

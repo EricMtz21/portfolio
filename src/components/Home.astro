@@ -1,0 +1,150 @@
+---
+/**
+ * The whole page. Every [data-surface] is a real sheet of the room (a journal page, a pinned note, the monitor…):
+ * scripts/app.ts lays it on its 3D plane. Without 3D the same markup is a normal page.
+ */
+import { Icon } from "astro-icon/components";
+import Layout from "../layouts/Layout.astro";
+import Bar from "./Bar.astro";
+import Welcome from "./Welcome.astro";
+import Sign from "./Sign.astro";
+import Dock from "./Dock.astro";
+import { getDict } from "../i18n";
+import { techIcons } from "../data/tech-icons";
+
+const { profile, projects, ui } = getDict(Astro.currentLocale);
+const [tagA, tagB, tagC] = profile.tagline.split(/\*(.+?)\*/);
+const shot = (src?: string) => src?.replace(/^\/(.+)mockup\.webp$/, "/room/screens/$1.webp");
+const spots = [...profile.nav.map((n) => ({ id: n.href.slice(1), label: n.label })), { id: "lights", label: ui.room.lights }];
+---
+
+<Layout>
+  <a class="skip" href="#about">{ui.skip}</a>
+  <canvas class="room" id="room" aria-hidden="true" data-screens={JSON.stringify(projects.map((p) => shot(p.image)))} transition:persist="room"></canvas>
+  <Bar />
+
+  <main id="main">
+    <section class="stop hero" id="home" data-stop>
+      <h1>{profile.name}</h1>
+      <div class="intro">
+        <p class="intro__role">{profile.role}</p>
+        <p class="intro__tag">{profile.tagline.replaceAll("*", "")}</p>
+      </div>
+      <div class="row hero__cta">
+        <a class="btn" href="#projects" data-nav>{ui.hero.cta}</a>
+        <a class="btn btn--quiet" href="#contact" data-nav>{ui.hero.contact}</a>
+      </div>
+      <img class="hero__art" src="/room/poster.webp" alt={ui.room.alt} width="1600" height="1200" loading="lazy" decoding="async" />
+    </section>
+
+    <section class="stop" id="about" aria-labelledby="about-title" data-stop>
+      <div class="sheet page" data-surface="journal-l">
+        <div class="leaf is-cur" data-leaf="0">
+          <h2 id="about-title" tabindex="-1">{ui.about.heading}</h2>
+          <p class="page__lead">{tagA}<strong>{tagB}</strong>{tagC}</p>
+          {profile.bio.map((p) => <p>{p}</p>)}
+        </div>
+        <div class="leaf" data-leaf="1">
+          <h3>{ui.about.room.title}</h3>
+          {ui.about.room.body.map((p) => <p>{p}</p>)}
+          <button class="corner corner--back" type="button" data-flip="0" aria-label={ui.about.back}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        </div>
+      </div>
+      <div class="sheet page" data-surface="journal-r">
+        <div class="leaf is-cur" data-leaf="0">
+          <dl class="facts">
+            {profile.resumeHighlights.map((h) => <div><dt>{h.label}</dt><dd>{h.value}</dd></div>)}
+          </dl>
+          <p class="page__time">{ui.hero.time} <time data-clock></time>.</p>
+          <button class="corner" type="button" data-flip="1" aria-label={ui.about.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        </div>
+        <div class="leaf" data-leaf="1">
+          <h3>{ui.about.play.title}</h3>
+          <ul class="play">{ui.about.play.items.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="stop" id="skills" aria-labelledby="skills-title" data-stop>
+      <h2 class="stop__title" id="skills-title" tabindex="-1">{ui.skills.heading}</h2>
+      {profile.values.map((v, i) => (
+        <div class={`sheet note note--${i + 1}`} data-surface={`note-${i + 1}`}>
+          <h3>{v.title}</h3>
+          <p>{v.body}</p>
+        </div>
+      ))}
+      <div class="shelf">
+        <h3>{ui.skills.stack}</h3>
+        <ul class="stack">
+          {profile.stack.map((t) => <li>{techIcons[t] && <Icon name={techIcons[t]} aria-hidden="true" />}{t}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="stop" id="projects" aria-labelledby="projects-title" data-stop>
+      <h2 class="stop__title" id="projects-title" tabindex="-1">{ui.projects.heading}</h2>
+      <div class="sheet screen" data-surface="monitor" data-tall="tablet">
+        {projects.map((p, i) => (
+          <article class="slide" data-slide={i} aria-labelledby={`p${i}`}>
+            {p.image && <img class="slide__shot" src={shot(p.image)} alt="" width="1024" height="768" loading="lazy" decoding="async" />}
+            <div class="slide__text">
+              <h3 id={`p${i}`}>{p.title}</h3>
+              <p class="slide__meta">{p.category}, {p.year}</p>
+              <p>{p.description}</p>
+              <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              {p.href !== "#" && <a class="btn btn--quiet" href={p.href} target="_blank" rel="noopener">{ui.projects.visit}<span class="sr"> {p.title} {ui.projects.newTab}</span></a>}
+            </div>
+            {p.problems && (
+              <details class="case">
+                <summary class="btn">{ui.projects.breakdown}<span class="sr">: {p.title}</span></summary>
+                {p.problems.map((x) => (
+                  <div class="case__pair">
+                    <div><h4>{ui.projects.problem}</h4><p>{x.problem}</p></div>
+                    <div><h4>{ui.projects.solution}</h4><p>{x.solution}</p></div>
+                  </div>
+                ))}
+                {p.result && <div class="case__result"><h4>{ui.projects.result}</h4><p>{p.result}</p></div>}
+              </details>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="stop" id="resume" aria-labelledby="resume-title" data-stop>
+      <div class="sheet page page--cv" data-surface="cv">
+        <h2 id="resume-title" tabindex="-1">{ui.resume.heading}</h2>
+        <p class="page__role">{profile.name}<br />{profile.role}</p>
+        <p>{ui.resume.copy}</p>
+        <a class="btn" href={profile.resumeHref} download>{ui.resume.download} (PDF)</a>
+      </div>
+    </section>
+
+    <section class="stop" id="contact" aria-labelledby="contact-title" data-stop>
+      <div class="sheet page page--letter" data-surface="letter">
+        <h2 id="contact-title" tabindex="-1">{ui.contact.heading}</h2>
+        <p>{ui.contact.copy}</p>
+        <p><a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+        <button class="btn" type="button" data-copy={profile.email} data-done={ui.contact.copied}>{ui.contact.copyEmail}</button>
+        <ul class="social">
+          {profile.socials.map((s) => <li><a href={s.href} target="_blank" rel="me noopener">{s.label}<span class="sr"> {ui.projects.newTab}</span></a></li>)}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="spots" data-spots>
+    {spots.map((s) => <button class="spot" type="button" data-spot={s.id}><i aria-hidden="true"></i>{s.label}</button>)}
+  </div>
+  <Sign />
+  <Dock />
+  <div class="steer">
+    <button class="btn btn--quiet steer__arrow" type="button" data-step="-1" aria-label={ui.room.prev}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button class="btn btn--quiet" type="button" data-leave>{ui.room.back}</button>
+    <button class="btn btn--quiet steer__arrow" type="button" data-step="1" aria-label={ui.room.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+  <p class="bubble" data-bubble data-lines={JSON.stringify(ui.room.cat)} aria-hidden="true"></p>
+  <p class="sr" role="status" data-status data-unavailable={ui.room.unavailable}></p>
+  <p class="chip" data-chip><span>{ui.welcome.loading}</span><progress max="1" value="0" aria-label={ui.welcome.loading}></progress></p>
+  <Welcome />
+</Layout>

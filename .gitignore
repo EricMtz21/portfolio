@@ -27,3 +27,8 @@ pnpm-debug.log*
 .claude/
 CLAUDE.md
 AGENTS.md
+
+# 3D sources that can be regenerated
+art/bake/
+.taste-skill/
+*.blend1

@@ -12,4 +12,4 @@ export function getDict(locale: string | undefined): Dictionary {
   return dictionaries[(locale as Locale) ?? defaultLocale] ?? dictionaries[defaultLocale];
 }
 
-export type { Dictionary, Profile, Project, UiStrings } from "./types";
+export type { Dictionary, Profile, Project, UiStrings, Mode, Mood } from "./types";

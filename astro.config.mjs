@@ -6,6 +6,7 @@ import icon from 'astro-icon';
 export default defineConfig({
   site: "https://ericmartinez.dev",
   integrations: [icon()],
+  devToolbar: { enabled: false },
   prefetch: {
     defaultStrategy: "viewport",
   },

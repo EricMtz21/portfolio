@@ -1,0 +1,49 @@
+---
+import MoodPicker from "./MoodPicker.astro";
+import { getDict } from "../i18n";
+const { ui } = getDict(Astro.currentLocale);
+const w = ui.welcome;
+const en = Astro.currentLocale === "en";
+---
+
+<dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-body">
+  <div class="welcome__head">
+    <h2 id="welcome-title" tabindex="-1" autofocus>{w.title}</h2>
+    <a class="welcome__lang" href={en ? "/" : "/en/"} hreflang={en ? "es" : "en"} lang={en ? "es" : "en"}>{en ? "Español" : "English"}</a>
+  </div>
+  <p id="welcome-body">{w.body}</p>
+
+  <div class="ways">
+    <button class="way" type="button" data-choose="scroll">
+      <svg class="way__art" viewBox="0 0 200 110" aria-hidden="true">
+        <path class="way__path" d="M22 84C52 20 84 96 108 52s46-26 70 6" />
+        <circle class="way__stop" cx="22" cy="84" r="6" /><circle class="way__stop" cx="103" cy="60" r="6" /><circle class="way__stop" cx="178" cy="58" r="6" />
+        <circle class="way__ball" r="9" />
+      </svg>
+      <span class="way__title">{w.scroll.title}</span>
+      <span class="way__body">{w.scroll.body}</span>
+    </button>
+    <button class="way" type="button" data-choose="explore">
+      <svg class="way__art" viewBox="0 0 200 110" aria-hidden="true">
+        <g class="way__things">
+          <path d="M44 30h28l9 26H35z" /><path d="M55 56h6v24h-6zM44 80h28v5H44z" />
+          <rect x="104" y="36" width="58" height="38" rx="5" /><path d="M129 74h8v8h12v4h-32v-4h12z" />
+        </g>
+        <circle class="way__ring" cx="133" cy="55" r="20" />
+        <path class="way__hand" d="M0 0l0 25 7-6 5 11 6-3-5-10h9z" />
+      </svg>
+      <span class="way__title">{w.explore.title}</span>
+      <span class="way__body">{w.explore.body}</span>
+    </button>
+  </div>
+
+  <fieldset class="welcome__light">
+    <legend>{w.light}</legend>
+    <MoodPicker name="mood-welcome" />
+  </fieldset>
+
+  <div class="welcome__foot">
+    <button class="link" type="button" data-choose="simple">{w.simple}</button>
+    <p class="loading" data-loading data-ready={w.ready}><span data-loading-text>{w.loading}</span><progress max="1" value="0" aria-label={w.loading}></progress></p>
+  </div>
+</dialog>

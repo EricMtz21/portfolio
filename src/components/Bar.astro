@@ -1,0 +1,37 @@
+---
+import MoodPicker from "./MoodPicker.astro";
+import { getDict, type Mode } from "../i18n";
+const { profile, ui } = getDict(Astro.currentLocale);
+const en = Astro.currentLocale === "en";
+const modes: Mode[] = ["scroll", "explore", "simple"];
+---
+
+<header class="bar">
+  <nav class="bar__nav" aria-label={ui.nav.label}>
+    <ul>{profile.nav.map((n) => <li><a href={n.href} data-nav>{n.label}</a></li>)}</ul>
+  </nav>
+  <button class="bar__settings" type="button" popovertarget="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" /></svg>
+    <span class="bar__long">{ui.nav.settings}</span><span class="bar__short">{ui.nav.menu}</span>
+  </button>
+</header>
+
+<div class="settings" id="settings" popover role="dialog" aria-label={ui.nav.settings}>
+  <nav class="settings__nav" aria-label={ui.nav.label}>
+    <ul>{profile.nav.map((n) => <li><a href={n.href} data-nav>{n.label}</a></li>)}</ul>
+  </nav>
+  <fieldset>
+    <legend>{ui.settings.light}</legend>
+    <MoodPicker name="mood-settings" />
+  </fieldset>
+  <fieldset>
+    <legend>{ui.settings.mode}</legend>
+    <div class="modes">
+      {modes.map((m) => <label class="mode"><input type="radio" name="mode" value={m} data-mode-input /><span>{ui.settings.modes[m]}</span></label>)}
+    </div>
+  </fieldset>
+  <div class="settings__row">
+    <button class="btn btn--quiet" type="button" data-music aria-pressed="false" data-on={ui.settings.musicOff} data-off={ui.settings.musicOn}>{ui.settings.musicOn}</button>
+    <a class="btn btn--quiet" href={en ? "/" : "/en/"} hreflang={en ? "es" : "en"} lang={en ? "es" : "en"} data-lang>{en ? "Español" : "English"}</a>
+  </div>
+</div>

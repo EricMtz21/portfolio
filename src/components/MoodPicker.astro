@@ -1,0 +1,18 @@
+---
+import { getDict, type Mood } from "../i18n";
+interface Props { name: string }
+const { ui } = getDict(Astro.currentLocale);
+const moods: Mood[] = ["warm", "purple", "white", "cyber", "off"];
+---
+
+<div class="moods">
+  {
+    moods.map((m) => (
+      <label class={`mood mood--${m}`}>
+        <input type="radio" name={Astro.props.name} value={m} data-mood-input />
+        <span class="mood__dot" aria-hidden="true" />
+        <span class="mood__name">{ui.moods[m]}</span>
+      </label>
+    ))
+  }
+</div>

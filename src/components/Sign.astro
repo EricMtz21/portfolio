@@ -1,0 +1,42 @@
+---
+/**
+ * How to move around, painted on little boards. They hang from the cloud on wide screens and from the menu on narrow ones
+ * (placed by hang() in scripts/app.ts). Each board gets a tick once the visitor has done what it says.
+ */
+import { getDict } from "../i18n";
+const { ui } = getDict(Astro.currentLocale);
+const c = ui.room.controls;
+---
+
+<div class="sign" data-sign>
+  <ul class="sign__boards">
+    <li class="board board--free" data-learn="tap">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 17V9a2.5 2.5 0 0 1 5 0v6l6 1.5c1.6.4 2.5 1.7 2.3 3.3L24.5 25c-.3 2-1.7 3-3.5 3h-4c-1.5 0-2.6-.6-3.5-1.8L8.5 20c-1.2-2 1-3.6 2.4-2.2z" /><path d="M7.5 9a7 7 0 0 1 14 0" /></svg>
+      <span>{c.tap}</span>
+    </li>
+    <li class="board board--free" data-learn="drag">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13c0-3.5 5.4-6 12-6s12 2.5 12 6-5.4 6-12 6" /><path d="M20 14.5 15.5 19l4.5 4.5" /><path d="M4 13c0 2 1.7 3.7 4.5 4.8" /></svg>
+      <span>{c.drag}</span>
+    </li>
+    <li class="board board--free board--mouse" data-learn="walk">
+      <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+      <span>{c.walk}</span>
+    </li>
+    <li class="board board--free board--mouse" data-learn="zoom">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="4" width="14" height="24" rx="7" /><path d="M16 9v5M3 13l2.5-3L8 13M3 19l2.5 3L8 19" /></svg>
+      <span>{c.wheel}</span>
+    </li>
+    <li class="board board--free board--touch" data-learn="zoom">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 19 5 27M5 20.5V27h6.5M19 13l8-8M20.5 5H27v6.5" /></svg>
+      <span>{c.pinch}</span>
+    </li>
+    <li class="board board--scroll">
+      <svg class="board__down" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v21M7.5 18l8.5 8.5 8.5-8.5" /></svg>
+      <span>{ui.hero.scroll}</span>
+    </li>
+  </ul>
+</div>
+<p class="scrawl" data-scrawl>
+  <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M56 8C42 4 22 8 7 25M6 12v14h14" /></svg>
+  <span>{ui.room.lightsHint}</span>
+</p>

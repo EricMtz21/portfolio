@@ -31,50 +31,64 @@ export type Profile = {
   resumeHighlights: { label: string; value: string }[];
 };
 
+export type Mode = "scroll" | "explore" | "simple";
+export type Mood = "warm" | "purple" | "white" | "cyber" | "off";
+
+type Choice = { title: string; body: string };
+
 export type UiStrings = {
-  meta: { description: string };
-  nav: { openMenu: string; toggleTheme: string };
-  hero: {
-    scrollLabel: string;
-    localTimeLabel: string;
-    indexLabel: string;
+  meta: { title: string; description: string };
+  skip: string;
+  welcome: {
+    title: string;
+    body: string;
+    scroll: Choice;
+    explore: Choice;
+    light: string;
+    simple: string;
+    later: string;
+    loading: string;
+    ready: string;
   };
-  about: {
-    eyebrow: string;
-    headingPrefix: string;
-    headingEm: string;
-    nextEyebrow: string;
-    nextLink: string;
+  nav: { label: string; home: string; settings: string; menu: string };
+  settings: {
+    mode: string;
+    modes: Record<Mode, string>;
+    light: string;
+    music: string;
+    musicOn: string;
+    musicOff: string;
+    language: string;
   };
-  projects: {
-    eyebrow: string;
-    heading: string;
-    imagePlaceholder: string;
-    introHint: string;
-    scrollCue: string;
-    ctaEyebrow: string;
-    ctaHeading: string;
-    ctaButton: string;
-    viewBreakdown: string;
-    visitSite: string;
+  moods: Record<Mood, string>;
+  room: {
+    /** Painted on the hanging sign, next to a drawing of each gesture: keep them short. */
+    controls: { tap: string; drag: string; walk: string; wheel: string; pinch: string };
+    lights: string;
+    lightsHint: string;
+    back: string;
+    prev: string;
+    next: string;
+    alt: string;
     close: string;
-    problemLabel: string;
-    solutionLabel: string;
-    resultLabel: string;
+    cat: string[];
+    unavailable: string;
   };
-  resume: {
-    eyebrow: string;
-    headingPrefix: string;
-    headingEm: string;
-    copy: string;
-    download: string;
-    stackLabel: string;
+  hero: { cta: string; contact: string; scroll: string; time: string };
+  about: { heading: string; room: { title: string; body: string[] }; play: { title: string; items: string[] }; next: string; back: string };
+  skills: { heading: string; stack: string };
+  projects: {
+    heading: string;
+    breakdown: string;
+    visit: string;
+    newTab: string;
+    close: string;
+    problem: string;
+    solution: string;
+    result: string;
   };
-  contact: {
-    eyebrow: string;
-    backToTop: string;
-    madeWith: string;
-  };
+  resume: { heading: string; copy: string; download: string };
+  contact: { heading: string; copy: string; copyEmail: string; copied: string };
 };
 
 export type Dictionary = {

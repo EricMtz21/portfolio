@@ -1,0 +1,33 @@
+---
+/**
+ * Phones and upright tablets: the sections at thumb's reach, where you are inside one, and a full-screen sheet to read
+ * how a project was solved. Hidden everywhere else (see [data-shape] in global.css); wired in scripts/app.ts.
+ */
+import { getDict } from "../i18n";
+const { profile, ui } = getDict(Astro.currentLocale);
+const icons: Record<string, string> = {
+  "#home": "M4 11.5 12 5l8 6.5M6.5 10v9h11v-9",
+  "#about": "M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M5 19.5c.8-3.3 3.5-5 7-5s6.2 1.7 7 5",
+  "#skills": "M5 5h3.5v14H5zM8.5 5H12v14H8.5zM14 6.2l3.3-.9 3.4 12.9-3.3.9z",
+  "#projects": "M4 5.5h16v10.5H4zM9 19.5h6M12 16v3.5",
+  "#resume": "M7 4.5h7l4 4v11H7zM10 12h5M10 15.5h5",
+  "#contact": "M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6",
+};
+const tabs = [{ href: "#home", label: ui.nav.home }, ...profile.nav];
+---
+
+<div class="pager" data-pager>
+  <button type="button" data-hop="-1" aria-label={ui.room.prev}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  <span data-count></span>
+  <button type="button" data-hop="1" aria-label={ui.room.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+</div>
+<nav class="dock" aria-label={ui.nav.label}>
+  <ul>{tabs.map((t) => <li><a href={t.href} data-nav data-tab><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[t.href]} /></svg><span>{t.label}</span></a></li>)}</ul>
+</nav>
+<dialog class="reader" data-reader aria-labelledby="reader-title">
+  <div class="reader__head">
+    <h2 id="reader-title" tabindex="-1" autofocus></h2>
+    <button type="button" data-reader-close aria-label={ui.room.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+  </div>
+  <div class="reader__body case" data-reader-body></div>
+</dialog>
