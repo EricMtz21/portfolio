@@ -69,28 +69,25 @@ function applyMode() {
 // ------------------------------------------------------------------ the controls, on boards that hang inside the scene
 const learned = new Set<string>(); // what the visitor has already tried
 let sign: HTMLElement | null = null, scrawl: HTMLElement | null = null;
-/** Wide screens have a cloud with free sky under it: there the boards are part of the 3D scene (world/boards.ts). On the rest the cloud is off screen, so they are HTML hanging from the menu. */
+/** The boards are part of the 3D scene (world/boards.ts): under the cloud where there is free sky for them, or else in a row that comes down from the top edge. The HTML says the same to screen readers. */
 const fromCloud = () => innerWidth / innerHeight >= 1.5;
 function hang() {
   sign = $("[data-sign]"); scrawl = $("[data-scrawl]"); if (!sign) return;
-  sign.dataset.from = fromCloud() ? "cloud" : "menu";
   if (scrawl) scrawl.dataset.side = shape === "tall" ? "top" : "right";
   ticks();
 }
 function ticks() {
   const free = $$(".board--free").filter((b) => getComputedStyle(b).display !== "none");
   $$("[data-learn]").forEach((b) => b.classList.toggle("is-learned", learned.has(b.dataset.learn!)));
-  const done = state.mode === "explore" && free.length > 0 && free.every((b) => learned.has(b.dataset.learn!)); sign?.classList.toggle("is-done", done); // nothing left to teach: up it goes
-  if (!world || state.mode === "simple") return; world.boards.visible = fromCloud(); if (!fromCloud()) return;
+  const done = state.mode === "explore" && free.length > 0 && free.every((b) => learned.has(b.dataset.learn!)), boards = state.mode === "scroll" ? $$(".board--scroll") : free; sign?.classList.toggle("is-done", done); // nothing left to teach: up it goes
+  if (!world || state.mode === "simple") return; if (!fromCloud()) return void world.boards.paintRow(boards, world.reduced);
   const i = insets({ stop: "home" }), metre = 0.93 * Math.min((innerHeight - i.t - i.b + hidden) / 6.2, innerWidth / 6.9); // pixels, at the cloud
-  world.boards.paint(state.mode === "scroll" ? $$(".board--scroll") : free, Math.max(1, Math.min(1.75, 112 / metre)), (innerWidth + i.l) / 2 / metre - 4.8); world.boards.reel(done, world.reduced);
+  world.boards.paint(boards, Math.max(1, Math.min(1.75, 112 / metre)), (innerWidth + i.l) / 2 / metre - 4.8); world.boards.reel(done, world.reduced);
 }
 function learn(id: "tap" | "drag" | "walk" | "zoom") { if (state.mode !== "explore" || learned.has(id)) return; learned.add(id); ticks(); }
 function swing() {
   if (!world) return;
-  if (sign && state.at === "home") {
-    sign.classList.toggle("is-away", state.mode === "explore" && world.zoomed);
-  }
+  world.boards.away = state.at !== "home" || (state.mode === "explore" && world.zoomed);
   if (scrawl && state.at === "lights") { const p = world.toScreen(SWITCH[scrawl.dataset.side === "top" ? "top" : "side"]); scrawl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`; }
 }
 
@@ -148,6 +145,7 @@ function glue() {
   for (const s of sheets) if (s.on || s.until > now) { const m = world!.project3d(s.id, s.px); if (m) s.el.style.transform = m; }
 }
 const DOCK = 78; // height of the bar with the sections, on upright screens
+const ROW = 58; // the arrows and the settings button right above it
 function insets(step: { stop: StopId }): Insets {
   const small = shape === "short", none = { l: 0, r: 0 };
   if (step.stop === "home" && shape === "tall") { // the island halfway between the boards and the dock; it hangs 0.19 W below the point the camera looks at, and its roof 0.41 W above
@@ -155,9 +153,9 @@ function insets(step: { stop: StopId }): Insets {
     return { ...none, t: Math.min(168, 2 * y - H + DOCK), b: DOCK + hidden };
   }
   if (step.stop === "home") return { l: small ? Math.max(0, Math.min(100, 800 - innerWidth)) : 0, r: 0, t: small ? 48 : fromCloud() ? 60 : 168, b: (small ? 8 : 28) + hidden }; // room for the boards: under the menu, or beside the house on small phones lying down
-  if (shape === "tall" && step.stop !== "lights") return { ...none, t: 66, b: DOCK + 6 + hidden };
-  if (state.mode === "explore") return { ...none, t: small ? 60 : step.stop === "lights" && shape === "tall" ? 160 : 76, b: small ? 8 : 84 };
-  return { ...none, t: small ? 56 : 76, b: (small ? 8 : 24) + hidden };
+  if (shape === "tall" && step.stop !== "lights") return { ...none, t: 14, b: DOCK + ROW + hidden };
+  if (state.mode === "explore") return { ...none, t: small ? 8 : step.stop === "lights" && shape === "tall" ? 160 : 76, b: small ? 60 : 84 };
+  return { ...none, t: small ? 8 : 76, b: (small ? 60 : 24) + hidden };
 }
 
 // ------------------------------------------------------------------ explore mode

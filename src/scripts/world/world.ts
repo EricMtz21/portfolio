@@ -393,6 +393,8 @@ export class World {
     c.setViewOffset(this.size.w, this.size.h, C.ox, C.oy, this.size.w, this.size.h);
     c.updateMatrixWorld();
 
+    this.boards.place(c, this.size, C, o.x + this.par.x * 0.05 * close, this.size.w / this.size.h < 0.9 ? 58 : 84, this.reduced ? 0 : dt);
+
     this.shared.uTime.value = this.time;
     CHANNELS.forEach((ch, i) => {
       const p = this.power[ch], fl = this.reduced || p.value === 0 ? 1 : ch === "fairy" ? 0.94 + 0.06 * Math.sin(this.time * 1.7) : 1;

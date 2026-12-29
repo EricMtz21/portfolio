@@ -261,7 +261,8 @@ export const es: Dictionary = {
     skip: "Saltar al contenido",
     welcome: {
       title: "Pasa, estás en tu casa",
-      body: "Este es mi portafolio y tiene forma de cuarto. ¿Cómo quieres recorrerlo?",
+      body: "Este es mi portafolio y tiene forma de cuarto.",
+      how: "¿Cómo quieres recorrerlo?",
       scroll: { title: "Con scroll", body: "Baja con calma y yo te llevo de un rincón a otro." },
       explore: { title: "Por mi cuenta", body: "Toca los objetos que te llamen la atención." },
       light: "¿Con qué luz?",
@@ -283,6 +284,7 @@ export const es: Dictionary = {
     moods: { warm: "Naranja cálido", purple: "Morado profundo", white: "Blanco claro", cyber: "Cyberpunk", off: "Luz apagada" },
     room: {
       controls: { tap: "Toca objetos", drag: "Arrastra y gira", walk: "Camina", wheel: "Acércate", pinch: "Pellizca y acércate" },
+      gestures: { tap: "Toca", drag: "Gira", walk: "Camina", zoom: "Acerca" },
       lights: "Luces",
       lightsHint: "Presiona un botón para cambiar la luz",
       back: "Volver al cuarto",

@@ -13,7 +13,13 @@ const en = Astro.currentLocale === "en";
   </div>
   <p id="welcome-body">{w.body}</p>
 
-  <div class="ways">
+  <fieldset class="welcome__light">
+    <legend class="welcome__step">{w.light}</legend>
+    <MoodPicker name="mood-welcome" />
+  </fieldset>
+
+  <h3 class="welcome__step" id="welcome-how">{w.how}</h3>
+  <div class="ways" role="group" aria-labelledby="welcome-how">
     <button class="way" type="button" data-choose="scroll">
       <svg class="way__art" viewBox="0 0 200 110" aria-hidden="true">
         <path class="way__path" d="M22 84C52 20 84 96 108 52s46-26 70 6" />
@@ -36,11 +42,6 @@ const en = Astro.currentLocale === "en";
       <span class="way__body">{w.explore.body}</span>
     </button>
   </div>
-
-  <fieldset class="welcome__light">
-    <legend>{w.light}</legend>
-    <MoodPicker name="mood-welcome" />
-  </fieldset>
 
   <div class="welcome__foot">
     <button class="link" type="button" data-choose="simple">{w.simple}</button>

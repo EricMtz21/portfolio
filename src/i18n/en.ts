@@ -254,7 +254,8 @@ export const en: Dictionary = {
     skip: "Skip to content",
     welcome: {
       title: "Come in, make yourself at home",
-      body: "This is my portfolio, and it happens to be a bedroom. How would you like to look around?",
+      body: "This is my portfolio, and it happens to be a bedroom.",
+      how: "How would you like to look around?",
       scroll: { title: "By scrolling", body: "Take it slow and I'll walk you from corner to corner." },
       explore: { title: "On my own", body: "Tap whatever object catches your eye." },
       light: "Which light?",
@@ -276,6 +277,7 @@ export const en: Dictionary = {
     moods: { warm: "Warm orange", purple: "Deep purple", white: "Soft white", cyber: "Cyberpunk", off: "Lights off" },
     room: {
       controls: { tap: "Tap objects", drag: "Drag to turn", walk: "Walk", wheel: "Zoom in", pinch: "Pinch to zoom" },
+      gestures: { tap: "Tap", drag: "Turn", walk: "Walk", zoom: "Zoom" },
       lights: "Lights",
       lightsHint: "Press a button to change the light",
       back: "Back to the room",

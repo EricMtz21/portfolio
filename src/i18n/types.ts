@@ -44,6 +44,7 @@ export type UiStrings = {
     body: string;
     scroll: Choice;
     explore: Choice;
+    how: string;
     light: string;
     simple: string;
     later: string;
@@ -64,6 +65,7 @@ export type UiStrings = {
   room: {
     /** Painted on the hanging sign, next to a drawing of each gesture: keep them short. */
     controls: { tap: string; drag: string; walk: string; wheel: string; pinch: string };
+    gestures: { tap: string; drag: string; walk: string; zoom: string }; // the same in one word, for narrow screens
     lights: string;
     lightsHint: string;
     back: string;

@@ -213,15 +213,15 @@ export function createLensMaterial(shared: SharedUniforms, i: number) {
 }
 
 /** Mood buttons on the wall switch: unlit domes showing the light they give. */
-/** The boards with the controls: painted wood in the light of the garden, or rope when there is no texture. Never too dark to read. */
-export function createBoardMaterial(shared: SharedUniforms, map: Texture | null) {
+/** The boards with the controls: painted wood in the light of the garden, or rope when there is no texture. Never too dark to read. `thick`: seen from close by, with the rim lit from above. */
+export function createBoardMaterial(shared: SharedUniforms, map: Texture | null, thick = false) {
   return new ShaderMaterial({
-    uniforms: { ...shared, map: { value: map } }, defines: { ROPE: map ? 0 : 1 },
+    uniforms: { ...shared, map: { value: map } }, defines: { ROPE: map ? 0 : 1, THICK: thick ? 1 : 0 },
     vertexShader: /* glsl */ `
-      varying vec2 vUv; varying vec3 vN;
-      void main() { vUv = uv; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      varying vec2 vUv; varying vec3 vN; varying vec3 vO;
+      void main() { vUv = uv; vO = normal; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D map; uniform vec3 uLight[6]; uniform float uExposure; varying vec2 vUv; varying vec3 vN;
+      uniform sampler2D map; uniform vec3 uLight[6]; uniform float uExposure; varying vec2 vUv; varying vec3 vN; varying vec3 vO;
       ${GARDEN}
       void main() {
         #if ROPE == 1
@@ -230,6 +230,15 @@ export function createBoardMaterial(shared: SharedUniforms, map: Texture | null)
           vec3 base = texture2D(map, vUv).rgb;
         #endif
         float d = 0.6 + 0.5 * max(dot(normalize(vN), normalize(vec3(0.35, 0.75, 0.55))), 0.0);
+        #if THICK == 1
+          vec3 O = normalize(vO);
+          #if ROPE == 1
+            base *= 0.62 + 0.5 * smoothstep(-0.7, 0.8, O.x * 0.6 + O.y * 0.5 + O.z * 0.6);
+          #else
+            float rim = 1.0 - smoothstep(0.75, 0.98, O.z); // the front keeps its colour; the rim catches the light on top and falls into shade below and on the sides
+            base *= mix(0.86 + 0.26 * vUv.y, 0.55 + 1.0 * max(O.y, 0.0) - 0.2 * max(-O.y, 0.0), rim);
+          #endif
+        #endif
         gl_FragColor = vec4(base * (outdoor(uLight[4]) * d + 0.4) * uExposure, 1.0);
         ${OUT}
       }`,
