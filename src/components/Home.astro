@@ -10,6 +10,8 @@ import Loader from "./Loader.astro";
 import Welcome from "./Welcome.astro";
 import Sign from "./Sign.astro";
 import Dock from "./Dock.astro";
+import Pic from "./Pic.astro";
+import MoodPicker from "./MoodPicker.astro";
 import { getDict } from "../i18n";
 import { techIcons } from "../data/tech-icons";
 
@@ -27,19 +29,21 @@ const spots = [...profile.nav.map((n) => ({ id: n.href.slice(1), label: n.label 
 
   <main id="main">
     <section class="stop hero" id="home" data-stop>
+      <Pic class="hero__art" view="room" width={2880} height={1440} sizes="100vw" alt={ui.room.inside} />
       <h1>{profile.name}</h1>
       <div class="intro">
-        <p class="intro__role">{profile.role}</p>
+        <p class="intro__role">{profile.role.replace(" ·", "\u00a0·")}</p>
         <p class="intro__tag">{profile.tagline.replaceAll("*", "")}</p>
       </div>
       <div class="row hero__cta">
         <a class="btn" href="#projects" data-nav>{ui.hero.cta}</a>
         <a class="btn btn--quiet" href="#contact" data-nav>{ui.hero.contact}</a>
       </div>
-      <img class="hero__art" src="/room/poster.webp" alt={ui.room.alt} width="1600" height="1200" loading="lazy" decoding="async" />
+      <fieldset class="hero__light"><legend>{ui.settings.light}</legend><MoodPicker name="mood-hero" /></fieldset>
     </section>
 
     <section class="stop" id="about" aria-labelledby="about-title" data-stop>
+      <Pic view="bed" width={1800} height={1950} sizes="(max-width: 44rem) 100vw, 60vw" />
       <div class="sheet page" data-surface="journal-l">
         <div class="leaf is-cur" data-leaf="0">
           <h2 id="about-title" tabindex="-1">{ui.about.heading}</h2>
@@ -68,26 +72,33 @@ const spots = [...profile.nav.map((n) => ({ id: n.href.slice(1), label: n.label 
     </section>
 
     <section class="stop" id="skills" aria-labelledby="skills-title" data-stop>
+      <Pic view="shelf" width={2880} height={1238} sizes="(max-width: 44rem) 190vw, 100vw" />
       <h2 class="stop__title" id="skills-title" tabindex="-1">{ui.skills.heading}</h2>
-      {profile.values.map((v, i) => (
-        <div class={`sheet note note--${i + 1}`} data-surface={`note-${i + 1}`}>
-          <h3>{v.title}</h3>
-          <p>{v.body}</p>
-        </div>
-      ))}
+      <div class="notes">
+        {profile.values.map((v, i) => (
+          <div class={`sheet note note--${i + 1}`} data-surface={`note-${i + 1}`}>
+            <h3>{v.title}</h3>
+            <p>{v.body}</p>
+          </div>
+        ))}
+      </div>
       <div class="shelf">
         <h3>{ui.skills.stack}</h3>
         <ul class="stack">
-          {profile.stack.map((t) => <li>{techIcons[t] && <Icon name={techIcons[t]} aria-hidden="true" />}{t}</li>)}
+          {profile.stack.map((t) => <li><span class="book">{t}{techIcons[t] && <Icon name={techIcons[t]} aria-hidden="true" />}</span></li>)}
         </ul>
       </div>
     </section>
 
     <section class="stop" id="projects" aria-labelledby="projects-title" data-stop>
       <h2 class="stop__title" id="projects-title" tabindex="-1">{ui.projects.heading}</h2>
+      <Pic view="desk" width={2250} height={1800} sizes="(max-width: 44rem) 150vw, 62vw" />
       <div class="sheet screen" data-surface="monitor" data-tall="tablet">
+        <ul class="picker" aria-label={ui.projects.heading}>
+          {projects.map((p, i) => <li><button type="button" data-pick={i} aria-pressed={i === 0 ? "true" : "false"}><strong>{p.title}</strong><span>{p.category}</span></button></li>)}
+        </ul>
         {projects.map((p, i) => (
-          <article class="slide" data-slide={i} aria-labelledby={`p${i}`}>
+          <article class:list={["slide", { "is-picked": i === 0 }]} data-slide={i} aria-labelledby={`p${i}`}>
             {p.image && <img class="slide__shot" src={shot(p.image)} alt="" width="1024" height="768" loading="lazy" decoding="async" />}
             <div class="slide__text">
               <h3 id={`p${i}`}>{p.title}</h3>
@@ -114,6 +125,7 @@ const spots = [...profile.nav.map((n) => ({ id: n.href.slice(1), label: n.label 
     </section>
 
     <section class="stop" id="resume" aria-labelledby="resume-title" data-stop>
+      <Pic view="table" width={1650} height={1950} sizes="(max-width: 44rem) 100vw, 50vw" />
       <div class="sheet page page--cv" data-surface="cv">
         <h2 id="resume-title" tabindex="-1">{ui.resume.heading}</h2>
         <p class="page__role">{profile.name}<br />{profile.role}</p>
@@ -126,11 +138,14 @@ const spots = [...profile.nav.map((n) => ({ id: n.href.slice(1), label: n.label 
     </section>
 
     <section class="stop" id="contact" aria-labelledby="contact-title" data-stop>
+      <Pic view="house" width={2770} height={2142} sizes="(max-width: 44rem) 100vw, 54vw" alt={ui.room.house} />
       <div class="sheet page page--letter" data-surface="letter">
         <h2 id="contact-title" tabindex="-1">{ui.contact.heading}</h2>
         <p>{ui.contact.copy}</p>
-        <p><a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a></p>
-        <button class="btn" type="button" data-copy={profile.email} data-done={ui.contact.copied}>{ui.contact.copyEmail}</button>
+        <div class="write">
+          <p class="page__mail"><a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+          <button class="btn" type="button" data-copy={profile.email} data-done={ui.contact.copied}><svg viewBox="0 0 12 12" aria-hidden="true"><path class="write__copy" d="M4 0h8v8h-2V2H4zM0 4h8v8H0zm2 2v4h4V6z" fill-rule="evenodd" /><path class="write__done" d="M10 2h2v2h-2v2H8v2H6v2H4V8H2V6h2v2h2V6h2V4h2z" /></svg><span>{ui.contact.copyEmail}</span></button>
+        </div>
         <ul class="social">
           {profile.socials.map((s) => <li><a href={s.href} target="_blank" rel="me noopener">{s.label}<span class="sr"> {ui.projects.newTab}</span></a></li>)}
         </ul>

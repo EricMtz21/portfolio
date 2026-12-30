@@ -91,6 +91,33 @@ const flows = {
     const y = await p.evaluate(() => scrollY); await p.locator(".bar__settings").click(); await p.locator("[data-lang]").click(); await p.waitForURL("**/en/**"); await p.waitForTimeout(800);
     ok("english, canvas kept", (await p.locator("html").getAttribute("lang")) === "en" && (await p.locator("html.is-ready").count())); ok("scroll kept", Math.abs((await p.evaluate(() => scrollY)) - y) < 400); ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok("scroll: no errors", !p.errs.length, p.errs.join());
   },
+  async plain() {
+    for (const width of [1280, 390]) {
+      const p = await open({ viewport: { width, height: 844 } }, ["simple", "warm"]); await p.waitForTimeout(800);
+      const seen = () => p.locator("#projects .slide").evaluateAll((l) => l.flatMap((s, i) => (getComputedStyle(s).visibility === "visible" ? [i] : [])).join());
+      ok(`plain ${width}: one project on screen`, (await seen()) === "0", await seen());
+      await p.locator(".slide.is-picked .case > summary").click(); ok(`plain ${width}: breakdown opens`, await p.locator(".slide.is-picked .case__result").isVisible());
+      await p.locator("[data-pick='2']").focus(); await p.keyboard.press("Enter"); ok(`plain ${width}: list changes the project`, (await seen()) === "2" && (await p.locator("[data-pick='2']").getAttribute("aria-pressed")) === "true" && !(await p.locator(".case[open]").count()), await seen());
+      // slow network: the old photograph must stay until the new one is there
+      await p.route("**/room/*-purple*.webp", async (r) => { await new Promise((f) => setTimeout(f, 700)); await r.continue(); });
+      await p.locator(".hero__light .mood--purple").click(); await p.waitForTimeout(250); const blank = () => p.locator("[data-pic]").evaluateAll((l) => l.filter((d) => ![...d.children].some((i) => getComputedStyle(i).display !== "none")).length);
+      ok(`plain ${width}: no photograph disappears while the light loads`, !(await blank()) && (await p.locator(".hero__art .lit--warm").isVisible()));
+      await p.waitForTimeout(3000); ok(`plain ${width}: the light changes the photographs`, !(await blank()) && (await p.locator(".hero__art .lit--purple").isVisible()) && !(await p.locator(".hero__art .lit--warm").isVisible()));
+      ok(`plain ${width}: the project sits on the monitor`, await p.evaluate(() => { const d = document.querySelector(".pic--desk").getBoundingClientRect(), s = document.querySelector(".slide.is-picked .slide__shot").getBoundingClientRect(); return s.width > d.width * 0.5 && s.left > d.left && s.right < d.right && s.top > d.top && s.bottom < d.bottom; }));
+      ok(`plain ${width}: no sideways scroll, no errors`, (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) && !p.errs.length, p.errs.join());
+    }
+  },
+  async lost() { // an address that does not exist, in both languages, and its switch
+    for (const [path, home, width] of [["no-existe", "/", 1280], ["en/nope", "/en/", 390]]) {
+      const p = await open({ viewport: { width, height: 844 } }); const r = await p.goto(base + path); await p.waitForTimeout(500); const h = p.locator("h1:visible");
+      ok(`404 /${path}`, r.status() === 404 && (await h.count()) === 1 && (await p.locator(".btn:visible").first().getAttribute("href")) === home && (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)));
+      await p.locator("[data-light]:visible").click(); await p.waitForTimeout(800); ok(`404 /${path}: the light comes on`, (await p.locator(".lost__lit").evaluate((i) => getComputedStyle(i).opacity)) === "1" && !p.errs.filter((e) => !/404/.test(e)).length, p.errs.join());
+    }
+  },
+  async counts() { // what is sent to the statistics (nothing leaves this computer: window.va is a stand-in)
+    const p = await open({ permissions: ["clipboard-read", "clipboard-write"] }, ["simple", "warm"]); await p.waitForTimeout(800); await p.evaluate(() => { window.sent = []; window.va = (t, d) => window.sent.push(t + " " + d?.path); });
+    await p.locator("[data-copy]").click(); await p.locator("a[download]").click(); await p.waitForTimeout(400); const s = await p.evaluate(() => window.sent.join()); ok("copies and downloads are counted", s === "pageview /evento/correo-copiado,pageview /evento/cv-descargado-es", s);
+  },
   async fallback() {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage(); await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; }); await p.goto(base); await p.waitForTimeout(2500);
     ok("no WebGL -> plain page", (await ds(p, "mode")) === "simple" && !(await p.locator("#welcome").evaluate((d) => d.open))); ok("content readable", await p.locator("#projects .slide h3").first().isVisible()); ok("plain: no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

@@ -75,6 +75,7 @@ export type UiStrings = {
     prev: string;
     next: string;
     alt: string;
+    house: string; inside: string; // the picture of the plain page
     close: string;
     cat: string[];
     unavailable: string;
@@ -94,6 +95,7 @@ export type UiStrings = {
   };
   resume: { heading: string; copy: string; download: string };
   contact: { heading: string; copy: string; copyEmail: string; copied: string };
+  lost: { title: string; heading: string; body: string; back: string; on: string; off: string }; // pages/404.astro
 };
 
 export type Dictionary = {

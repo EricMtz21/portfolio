@@ -45,7 +45,6 @@ const homePos: XYZ = [8.7, -8.7, 6.9];
 export const VIEWS = {
   home: { pos: homePos, look: [0, 0, 1.0], frame: [6.9, 6.2], sheets: [] },
   "home-tall": { pos: homePos, look: [0, 0, 0.8], frame: [6.2, 6.2], sheets: [] },
-  poster: { pos: homePos, look: [0, 0, 0.72], frame: [7.6, 5.7], sheets: [] },
   journal: facing(["journal-l", "journal-r"], 1.35, [0.92, 0.53], 0),
   "journal-top": facing(["journal-l", "journal-r"], 1.35, [0.72, 0.24], 0, [0, 0, 0], 0.105),
   "journal-low": facing(["journal-l", "journal-r"], 1.35, [0.72, 0.24], 0, [0, 0, 0], -0.105),

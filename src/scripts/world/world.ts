@@ -393,7 +393,7 @@ export class World {
     c.setViewOffset(this.size.w, this.size.h, C.ox, C.oy, this.size.w, this.size.h);
     c.updateMatrixWorld();
 
-    this.boards.place(c, this.size, C, o.x + this.par.x * 0.05 * close, this.size.w / this.size.h < 0.9 ? 58 : 84, this.reduced ? 0 : dt);
+    this.boards.place(c, this.size, C, o.x + this.par.x * 0.05 * close, this.size.w / this.size.h < 0.9 ? 30 : 84, this.reduced ? 0 : dt);
 
     this.shared.uTime.value = this.time;
     CHANNELS.forEach((ch, i) => {
@@ -498,7 +498,5 @@ export class World {
     const q = this.tmp.set(...b2t(p)); const behind = q.clone().sub(this.camera.position).dot(this.camera.getWorldDirection(new Vector3())) < 0; q.project(this.camera);
     return { x: (q.x * 0.5 + 0.5) * this.size.w, y: (-q.y * 0.5 + 0.5) * this.size.h, behind };
   }
-  /** The room alone: for the still image of the plain page (scripts/poster.mjs). */
-  poster() { this.boards.visible = false; this.setView("poster", "poster", 0, { l: 0, r: 0, t: 0, b: 0 }); this.jump(); this.setView = () => {}; }
   get view() { return this.a === this.b || this.t < 0.5 ? this.a : this.b; }
 }

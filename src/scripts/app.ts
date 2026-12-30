@@ -1,5 +1,6 @@
 import type { Mode, Mood } from "../i18n";
 import type { World, Insets } from "./world/world";
+import { tally } from "./tally";
 import { HOTSPOTS, SURFACES, SWITCH, TARGETS, TOUR, VIEWS, type Shape, type Step, type StopId, type SurfaceId, type TargetId, type View, type XYZ } from "./world/config";
 
 const root = document.documentElement;
@@ -62,9 +63,21 @@ function boot() {
 }
 
 // ------------------------------------------------------------------ choices
+/** Plain page: the photograph in use stays until the one with the new light is ready, then the new one fades in over it. */
+function relight(from: Mood, to: Mood) {
+  $$("[data-pic]").forEach(async (pic) => {
+    const of = (m: string) => $<HTMLImageElement>(`[data-lit="${m}"]`, pic)!, all = $$<HTMLImageElement>("[data-lit]", pic);
+    if (state.mode !== "simple") { pic.classList.remove("is-set"); all.forEach((i) => i.classList.remove("is-on", "is-under")); return; } // out of sight: the stylesheet picks the light
+    if (!pic.classList.contains("is-set")) { pic.classList.add("is-set"); of(from).classList.add("is-on"); }
+    const next = of(to); next.loading = "eager"; await next.decode().catch(() => {});
+    if (state.mood !== to || next.classList.contains("is-on") || !pic.classList.contains("is-set")) return; // another light was picked meanwhile
+    all.forEach((i) => { i.classList.toggle("is-under", i.classList.contains("is-on")); i.classList.toggle("is-on", i === next); });
+    next.addEventListener("animationend", () => { if (next.classList.contains("is-on")) all.forEach((i) => i.classList.remove("is-under")); }, { once: true });
+  });
+}
 function setMood(m: Mood, save = true) {
   state.mood = m; if (save) store.set("room:mood", m);
-  root.dataset.mood = m; world?.setMood(m);
+  if (m !== root.dataset.mood) relight(root.dataset.mood as Mood, m); root.dataset.mood = m; world?.setMood(m);
   $$<HTMLInputElement>("[data-mood-input]").forEach((i) => (i.checked = i.value === m));
 }
 function setMode(m: Mode, save = true) {
@@ -145,6 +158,11 @@ function show(step: Step | undefined) {
   slides.forEach((s, i) => { const cur = i === step.slide; if (!cur && s.classList.contains("is-cur")) $$<HTMLDetailsElement>("details", s).forEach((d) => (d.open = false)); s.classList.toggle("is-cur", cur); s.inert = strict && !cur; });
   world?.setProject(step.slide);
 }
+/** Plain page: one project at a time on the monitor. */
+function showProject(n: number) {
+  $$("[data-pick]").forEach((b, i) => b.setAttribute("aria-pressed", String(i === n)));
+  $$("[data-slide]").forEach((s, i) => { s.classList.toggle("is-picked", i === n); if (i !== n) $$<HTMLDetailsElement>("details", s).forEach((d) => (d.open = false)); });
+}
 /** The journal has two spreads: the text fades, the 3D page swings over and the other text comes up. */
 let spread = 0, turning = 0;
 function leaves() { $$("[data-leaf]").forEach((l) => { const cur = Number(l.dataset.leaf) === spread; l.classList.toggle("is-cur", cur); l.inert = state.mode === "explore" && !cur; }); }
@@ -163,7 +181,7 @@ function glue() {
   const now = performance.now();
   for (const s of sheets) if (s.on || s.until > now) { const m = world!.project3d(s.id, s.px); if (m) s.el.style.transform = m; }
 }
-const DOCK = 78; // height of the bar with the sections, on upright screens
+const DOCK = 85; // height of the bar with the sections, on upright screens
 const ROW = 58; // the arrows and the settings button right above it
 function insets(step: { stop: StopId }): Insets {
   const small = shape === "short", none = { l: 0, r: 0 };
@@ -335,12 +353,14 @@ function setup() {
   $$<HTMLDetailsElement>(".case").forEach((d) => d.addEventListener("toggle", () => { // bring the breakdown into the screen
     const s = d.closest<HTMLElement>(".slide")!; if (state.mode !== "simple") s.scrollTo({ top: d.open ? d.offsetTop - 20 : 0, behavior: world?.reduced ? "instant" : "smooth" });
   }, o));
+  $$("[data-pick]").forEach((b) => b.addEventListener("click", () => showProject(Number(b.dataset.pick)), o));
   $$("[data-flip]").forEach((b) => b.addEventListener("click", () => flip(Number(b.dataset.flip)), o));
   $$("[data-step]").forEach((b) => b.addEventListener("click", () => move(Number(b.dataset.step)), o));
   $("#main")?.addEventListener("focusin", (e) => { if ((e.target as Element).matches(":focus-visible")) reveal(e.target as Element); }, o);
+  $("a[download]")?.addEventListener("click", () => tally("cv-descargado-" + root.lang), o);
   $("[data-copy]")?.addEventListener("click", async (e) => {
-    const b = e.currentTarget as HTMLElement, old = b.textContent!; try { await navigator.clipboard.writeText(b.dataset.copy!); } catch { location.href = "mailto:" + b.dataset.copy; return; }
-    b.textContent = b.dataset.done!; say(b.dataset.done!); setTimeout(() => (b.textContent = old), 2200);
+    const b = e.currentTarget as HTMLElement, label = $("span", b)!; if (b.classList.contains("is-done")) return; const old = label.textContent!; try { await navigator.clipboard.writeText(b.dataset.copy!); } catch { location.href = "mailto:" + b.dataset.copy; return; }
+    label.textContent = b.dataset.done!; b.classList.add("is-done"); say(b.dataset.done!); tally("correo-copiado"); setTimeout(() => { label.textContent = old; b.classList.remove("is-done"); }, 2200);
   }, o);
   document.addEventListener("click", (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (!a) return;

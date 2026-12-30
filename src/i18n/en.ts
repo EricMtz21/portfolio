@@ -104,7 +104,7 @@ export const en: Dictionary = {
       tags: ["Next.js", "Tailwind", "Supabase"],
       description:
         "Online course platform for architecture and engineering, migrated to Next.js with a focus on speed and SEO.",
-      href: "https://arqademy.com.mc",
+      href: "https://arqademy.com.mx",
       image: "/arqademymockup.webp",
       problems: [
         {
@@ -301,6 +301,8 @@ export const en: Dictionary = {
       prev: "Previous",
       next: "Next",
       alt: "Eric Martínez's room: a bed, desk, bookshelf and plants, on a field of blue agave with a dirt track and an old pickup truck",
+      house: "Eric Martínez's room seen from above: a bed with two cats, a desk, a bookshelf and plants",
+      inside: "Inside Eric Martínez's room: a bookcase, a bed with two sleeping cats, a desk with a monitor and a neon sign that reads fullstack",
       close: "Close",
       cat: ["prrr…", "meow", "five more minutes", "prrr prrr"],
       unavailable: "Your browser couldn't open the 3D room, so here is the regular version.",
@@ -326,5 +328,6 @@ export const en: Dictionary = {
     },
     resume: { heading: "My resume", copy: "The PDF has the details of each job.", download: "Download resume" },
     contact: { heading: "Shall we work together?", copy: "Tell me what you want to build. Email is the quickest way to reach me.", copyEmail: "Copy email", copied: "Email copied" },
+    lost: { title: "Page not found | Eric Martínez", heading: "Everyone here is asleep", body: "Error 404: this page doesn't exist or has moved. The rest of the house is still open.", back: "Back to the room", on: "Turn on the light", off: "Turn off the light" },
   },
 };

@@ -120,6 +120,8 @@ html.is-entering .loader { display: grid; overflow: visible; pointer-events: non
 .case p { font-size: 1rem; line-height: 1.5; }
 .case__result { margin-top: 1.5rem; padding: 1.1rem 1.3rem; border-radius: 1.2rem; background: var(--paper-2); }
 .mail { font: 700 1.3rem var(--title); color: var(--accent); overflow-wrap: anywhere; text-underline-offset: 0.2em; }
+.write > .btn { margin-top: 1rem; }
+.write svg { display: none; }
 .social { gap: 0 1.2rem; }
 .social a { display: inline-block; padding: 0.4rem 0; font: 600 1.05rem var(--title); text-underline-offset: 0.25em; }
 
@@ -135,28 +137,239 @@ html.is-entering .loader { display: grid; overflow: visible; pointer-events: non
 .bar__short { display: none; }
 .room, .spots, .sign, .scrawl, .dock, .pager, .steer, .bubble, .chip { display: none; }
 
-/* ---------- plain page: no JS, "sin 3D" or no WebGL. The same sheets, laid on the sky ---------- */
+/* ---------- plain page: no JS, "sin 3D" or no WebGL. Photographs of the room edge to edge, flat colour and big pixel lettering; no cards ---------- */
+.picker, .hero__light, .pic, .lit, html:not(.js) .page__time { display: none; }
 html:is(:not(.js), [data-mode="simple"]) {
-  main { max-width: 66rem; margin-inline: auto; padding: 0 var(--gut) 5rem; }
-  .stop { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.2rem; padding-top: clamp(3rem, 8vw, 5.5rem); scroll-margin-top: 2rem; }
-  .stop__title { grid-column: 1 / -1; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); color: var(--on-sky); }
-  .page, .note, .slide, .shelf { background: #fffaf0; border-radius: var(--r); padding: clamp(1.4rem, 4vw, 2.2rem); box-shadow: var(--clay); }
-  .page > * { max-width: 44rem; }
-  .leaf[data-leaf="1"], .corner { display: none; } /* it talks about the room, which is not here */
-  .note--1 { background: #ffe9a8; } .note--2 { background: #ffd3c6; } .note--3 { background: #d6e8cc; } .note--4 { background: #d3e4f1; }
-  .shelf { grid-column: 1 / -1; }
-  .shelf h3 { font-size: 1.45rem; margin-bottom: 0.7rem; }
-  .screen { grid-column: 1 / -1; display: grid; gap: 1.4rem; }
-  .slide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.4rem 2rem; align-items: center; }
-  .slide__shot { aspect-ratio: 16/11; }
-  .case { grid-column: 1 / -1; }
-  .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding-top: clamp(2rem, 6vh, 4rem); gap: 1rem; color: var(--on-sky); }
-  .hero h1 { font-size: clamp(3rem, 1.4rem + 7vw, 6.5rem); line-height: 0.95; letter-spacing: -0.035em; }
+  /* two flat colours per light, taken from its sky; the text of one is the ground of the other */
+  --ground: #ffb46a; --on-ground: #4a1a18; --deep: #4a1a18; --on-deep: #fff4e2; --pop: #ffb46a;
+  --g: clamp(1rem, 3.4vw, 3.5rem);
+  --bar: 3.25rem;
+  scroll-padding-top: var(--bar);
+  body { background: var(--deep); }
+  main { container-type: inline-size; } /* cqw: the page without its scrollbar */
+  .stop { background: var(--ground); color: var(--on-ground); --btn: var(--on-ground); --on-btn: var(--ground); }
+  :is(#about, #projects) { background: var(--deep); color: var(--on-deep); --btn: var(--pop); --on-btn: var(--deep); }
+  #resume { background: var(--paper); color: var(--ink); --btn: var(--ink); --on-btn: var(--paper); }
+  .sheet { display: contents; color: inherit; }
+  .stop h2 { font: 400 clamp(1.45rem, 3.3cqw, 3.1rem)/1.25 var(--pixel); }
+  .stop h3 { font: 400 clamp(1rem, 1.5cqw, 1.35rem)/1.4 var(--pixel); }
+  .stop :focus-visible { outline-color: currentColor; border-radius: 0; }
+
+  .pic { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+  .lit { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
+
+  .stop .btn { min-height: 3rem; padding: 0.8rem 1.1rem 0.7rem; border-radius: 0; background: var(--btn); color: var(--on-btn); box-shadow: none; font: 400 0.75rem/1.5 var(--pixel); }
+  .stop .btn--quiet { background: none; color: inherit; box-shadow: inset 0 0 0 3px; }
+  .stop .btn:hover { filter: none; transform: none; background: var(--on-btn); color: var(--btn); box-shadow: inset 0 0 0 3px var(--btn); }
+  .stop .btn--quiet:hover { background: var(--btn); color: var(--on-btn); }
+
+  .bar { top: 0; width: auto; max-width: none; min-height: var(--bar); margin: 0; padding: 0 calc(var(--g) - 0.8rem); justify-content: space-between; border-radius: 0; background: var(--deep); color: var(--on-deep); box-shadow: none; }
+  .bar__nav a { border-radius: 0; }
+  :is(.bar__nav a, .bar__settings):hover { background: none; color: var(--pop); }
+  .bar__nav a[aria-current] { background: var(--pop); color: var(--deep); }
+  .bar__settings { margin-left: auto; border-radius: 0; background: none; }
+  .bar__settings svg { stroke: currentColor; }
+
+  /* inside the room, and the name from one edge to the other: 13 letters, each exactly 1em wide */
+  .hero { display: grid; grid-template: minmax(18rem, 1fr) auto auto / minmax(0, 1fr) auto auto; gap: 0 clamp(1.5rem, 4cqw, 4rem); align-items: end; min-height: min(calc(100svh - var(--bar)), 70rem); padding-bottom: 1.6rem; }
+  .hero__art { grid-column: 1 / -1; position: relative; align-self: stretch; }
+  .hero__art .lit { position: absolute; inset: 0; object-position: 50% 8%; }
+  .hero h1 { grid-column: 1 / -1; padding: 0.24em var(--g) 0.12em; font: 400 calc((100cqw - 2 * var(--g)) / 13)/1 var(--pixel); white-space: nowrap; }
+  .intro { padding-left: var(--g); }
+  .intro__role { font: 400 clamp(0.75rem, 0.95cqw, 1rem)/1.6 var(--pixel); }
+  .intro__tag { font-size: 1.15rem; }
+  .hero__cta { grid-column: 3; grid-row: 3; padding-right: var(--g); }
+
+  /* the bed: who */
+  #about { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); grid-template-rows: 1fr auto; }
+  #about .pic { grid-row: 1 / -1; min-height: min(46rem, 90svh); position: relative; }
+  #about .lit { position: absolute; inset: 0; }
+  #about .leaf { grid-column: 2; padding: clamp(2.5rem, 6cqw, 6rem) var(--g) 0 clamp(1.5rem, 5cqw, 5rem); }
+  #about .sheet:last-child .leaf { padding-block: 2.5rem clamp(2.5rem, 5cqw, 5rem); }
+  #about .leaf[data-leaf="1"], .corner { display: none; } /* it talks about the 3D room, which is not here */
   .page .page__lead { display: none; } /* already said under the name */
-  .hero__cta { justify-content: center; }
-  .hero__art { width: 100%; }
+  .page .page__lead + p { margin-top: 1.8rem; font-size: clamp(1.3rem, 2cqw, 1.8rem); line-height: 1.4; }
+  .facts div, .facts > div + div { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 1rem; margin-top: 0.7rem; }
+  .facts dd { flex: none; font: 400 clamp(1.1rem, 1.9cqw, 1.7rem)/1.3 var(--pixel); color: var(--pop); }
+  .page .page__time { margin-top: 1.6rem; color: inherit; }
+
+  /* the wall with the bookcase: what */
+  #skills { display: grid; grid-template-columns: minmax(0, 4.6fr) minmax(0, 9fr); gap: 0 clamp(1.5rem, 4cqw, 4.5rem); padding-bottom: clamp(3rem, 6cqw, 6rem); }
+  #skills .pic { grid-column: 1 / -1; aspect-ratio: 2000 / 860; margin-bottom: clamp(1rem, 3cqw, 3rem); }
+  #skills .stop__title { padding-left: var(--g); }
+  /* four blocks, each title right on top of its text */
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.2rem, 3.6cqw, 4rem) clamp(1.5rem, 4cqw, 4.5rem); padding-right: var(--g); }
+  .note { display: block; padding-top: 1.3rem; border-top: 4px solid; }
+  .note h3 { margin: 0 0 0.8rem; font-size: clamp(1.05rem, 1.4cqw, 1.8rem); }
+  .note p { font-size: clamp(1.2rem, 1.25cqw, 1.5rem); line-height: 1.5; max-width: 34rem; }
+  .shelf { grid-column: 1 / -1; padding: clamp(1.5rem, 4cqw, 4rem) var(--g) 0; }
+  .stack { gap: 0.9rem 2.2rem; margin-top: 1.4rem; }
+  .stack li { padding: 0; border-radius: 0; background: none; font: 400 clamp(0.85rem, 1.75cqw, 1.6rem)/1.4 var(--pixel); }
+  .book { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 0.6em; }
+  .book svg { width: 1.15em; height: 1.15em; }
+
+  .slide h3 { font-size: clamp(1.1rem, 1.9cqw, 1.7rem); }
+  .slide .slide__meta { color: inherit; }
+  .slide__text { display: grid; grid-template-columns: subgrid; row-gap: 1rem; align-content: start; }
+  .slide__text > * { grid-column: 2; margin: 0; }
+  .slide__text > :is(h3, .slide__meta) { grid-column: 1; }
+  .slide__text > h3 { grid-row: 1; }
+  .slide__text > .slide__meta { grid-row: 2 / 5; }
+  .slide__text > .slide__meta + p { grid-row: 1 / 3; font-size: 1.3rem; line-height: 1.45; max-width: 40rem; }
+  .slide__text > .btn { justify-self: start; margin-top: 0.4rem; }
+  .tags { gap: 0.3rem 1.6rem; }
+  .tags li { padding: 0; background: none; color: var(--pop); font: 400 0.8rem/1.6 var(--pixel); }
+  .case h4 { font: 400 0.8rem/1.6 var(--pixel); color: var(--pop); }
+  .case p { font-size: 1.1rem; }
+  .case__pair { gap: 0.6rem clamp(1.5rem, 4cqw, 4rem); margin-top: 2.4rem; }
+  .case__result { margin-top: 2.4rem; padding: 0; border-radius: 0; background: none; }
+  .case__result p { font-size: 1.4rem; line-height: 1.45; max-width: 62rem; }
+
+  /* the table: where */
+  #resume { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); grid-template-rows: auto 1fr auto auto; }
+  #resume .pic { grid-area: 1 / 2 / -1 / 3; position: relative; min-height: 40rem; }
+  #resume .lit { position: absolute; inset: 0; }
+  .page--cv > * { grid-column: 1; margin: 0; padding-inline: var(--g); }
+  .page--cv h2 { padding-top: clamp(2.5rem, 6cqw, 6rem); }
+  .page__role { display: none; }
+  .jobs { align-content: center; gap: clamp(1.6rem, 3cqw, 2.8rem); padding-block: 2.5rem; }
+  .jobs li { grid-template-columns: 1fr auto; column-gap: 1.5rem; align-items: baseline; font-size: 1.15rem; }
+  .jobs strong { grid-column: 1 / -1; margin-bottom: 0.4rem; font: 400 clamp(1.2rem, 2.5cqw, 2.2rem)/1.3 var(--pixel); }
+  .jobs span + span { color: inherit; }
+  .page--cv .btn { justify-self: start; margin: 1.1rem var(--g) clamp(2.5rem, 5cqw, 5rem); }
+
+  /* outside again, and the address from one edge to the other: 22 letters */
+  #contact { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); padding: clamp(2.5rem, 5cqw, 5rem) var(--g) clamp(2rem, 4cqw, 4rem); }
+  #contact .pic { grid-area: 1 / 2 / 3 / 3; }
+  .page--letter > * { margin: 0; }
+  .page--letter h2 { grid-area: 1 / 1; align-self: end; }
+  .page--letter h2 + p { grid-area: 2 / 1; margin-top: 1.2rem; font-size: 1.3rem; max-width: 27rem; }
+  /* one strip: the address, and the button that copies it at the end of the same line */
+  .write { --copy: clamp(15rem, 21cqw, 25rem); --in: clamp(1rem, 2cqw, 2.4rem); grid-area: 3 / 1 / 4 / -1; display: grid; grid-template-columns: minmax(0, 1fr) var(--copy); margin-top: clamp(1.5rem, 3cqw, 3rem); padding: 0.5rem; background: var(--on-ground); color: var(--ground); }
+  .page--letter .page__mail { align-self: center; padding: calc(1.4rem + 0.12em) var(--in) 1.4rem; font-size: calc((100cqw - 2 * var(--g) - 1rem - var(--copy) - 2 * var(--in)) / 22); line-height: 1.3; }
+  .mail { font: 400 1em/1.3 var(--pixel); color: inherit; text-decoration: none; white-space: nowrap; }
+  .mail:hover { text-decoration: underline; text-decoration-thickness: 0.125em; }
+  .page--letter .write .btn { gap: 1em; margin: 0; min-height: 4.5rem; background: var(--ground); color: var(--on-ground); font-size: clamp(0.8rem, 1.1cqw, 1.25rem); }
+  .page--letter .write .btn:is(:hover, .is-done) { background: var(--on-deep); color: var(--deep); box-shadow: none; }
+  .write svg { display: block; flex: none; width: 1.7em; height: 1.7em; fill: currentColor; shape-rendering: crispEdges; }
+  .write .btn:not(.is-done) .write__done, .write .is-done .write__copy { display: none; }
+  .page--letter .social { grid-area: 4 / 1 / 5 / -1; align-items: center; gap: 0.4rem 2.4rem; margin-top: 1.6rem; }
+  .social a { font: 400 0.8rem/1.6 var(--pixel); }
 }
-@media (max-width: 40rem) { html:is(:not(.js), [data-mode="simple"]) .case__pair { grid-template-columns: 1fr; } }
+html:not(.js) {
+  .write { grid-template-columns: minmax(0, 1fr); --copy: 0px; .btn { display: none; } }
+  .lit--warm { display: block; }
+  .pic--desk { display: none !important; }
+  #projects { padding: clamp(2.5rem, 6vw, 6rem) var(--g); }
+  .slide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 1.5rem 3rem; margin-top: 4rem; }
+  .slide__shot { grid-column: 2; border-radius: 0; }
+  :is(.slide__text, .case) { grid-column: 1 / -1; }
+}
+html[data-mode="simple"] {
+  &[data-mood="purple"] { --ground: #7a48c8; --on-ground: #fff4e2; --deep: #1d1050; --pop: #b98cff; }
+  &[data-mood="white"] { --ground: #dcebf5; --on-ground: #4a2a2a; --deep: #4a2a2a; --pop: #ffe08a; }
+  &[data-mood="cyber"] { --ground: #ff8a5a; --on-ground: #1a0b3c; --deep: #1a0b3c; --pop: #ff8a5a; }
+  &[data-mood="off"] { --ground: #36508c; --on-ground: #fff4e2; --deep: #0b1230; --pop: #8fa6ff; }
+  &[data-mood="warm"] .lit--warm, &[data-mood="purple"] .lit--purple, &[data-mood="white"] .lit--white, &[data-mood="cyber"] .lit--cyber, &[data-mood="off"] .lit--off { display: block; }
+  /* after the light has been changed app.ts says which photograph shows, see relight() */
+  .pic.is-set .lit { display: none; &:is(.is-on, .is-under) { display: block; } &.is-on { z-index: 1; animation: appear 0.6s; } }
+
+  .hero__light { display: block; grid-column: 2; grid-row: 3; }
+  .hero__light legend { margin-bottom: 0.3rem; font: 400 0.7rem/1.5 var(--pixel); }
+  .hero__light .moods { gap: 0; flex-wrap: nowrap; }
+  .hero__light .mood { width: 2.75rem; padding: 0; }
+  .hero__light .mood__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hero__light .mood__dot { width: 1.75rem; height: 1.75rem; border-radius: 0; box-shadow: none; }
+  .hero__light .mood input:checked + .mood__dot { box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--on-ground); }
+
+  /* the desk: the chosen project is laid on the monitor of the photograph. --x --y --w come from corners() in art/blender/stills.py */
+  #projects { --x: 23.65; --y: 17.63; --w: 52.7; /* % of the photograph's width */ --z: 1; --up: 0; /* zoom, and what it cuts off the top */
+    display: grid; grid-template: auto 1fr auto auto / minmax(0, 5fr) minmax(0, 8fr); padding-bottom: clamp(3rem, 6cqw, 6rem); }
+  #projects .stop__title { grid-area: 1 / 1; padding: clamp(1.8rem, 3.5cqw, 3.5rem) var(--g) 1.4rem; }
+  .pic--desk { grid-area: 1 / 2 / 3 / 3; align-self: start; aspect-ratio: 5 / 4; }
+  .slide { position: relative; grid-area: 1 / 1 / 5 / 3; display: grid; grid-template: subgrid / subgrid; visibility: hidden; pointer-events: none; > * { pointer-events: auto; } }
+  .slide.is-picked { visibility: visible; }
+  /* absolute: it lies on the photograph and must not size the row (Firefox counted its 768px once it loaded late and left a hole under the desk) */
+  .slide__shot { position: absolute; inset: 0 auto auto 0; grid-area: 1 / 2 / 3 / 3; align-self: start; width: calc(var(--w) * var(--z) * 1%); max-width: none; margin: calc((var(--y) * var(--z) - var(--up)) * 1%) 0 0 calc(((var(--x) - 50) * var(--z) + 50) * 1%); aspect-ratio: 3 / 2; border-radius: 0; }
+  .slide.is-picked .slide__shot { animation: appear 0.35s; }
+  .slide__text { grid-area: 3 / 1 / 4 / 3; padding-top: clamp(1.8rem, 3.5cqw, 3.5rem); }
+  .slide__text > :is(h3, .slide__meta) { padding-inline: var(--g); }
+  .slide__text > :not(h3, .slide__meta) { margin-right: var(--g); }
+  .case { grid-area: 4 / 1 / 5 / 3; padding: 1.4rem var(--g) 0; }
+  .case > summary { margin-left: calc((100cqw) * 5 / 13 - var(--g)); }
+  /* a menu: the chosen line is a solid strip that runs into the photograph */
+  .picker { position: relative; z-index: 1; grid-area: 2 / 1; display: grid; align-content: start; }
+  .picker button { display: grid; gap: 0.2rem; width: 100%; padding: 0.8rem 1rem 0.7rem var(--g); text-align: left; }
+  .picker strong { font: 400 clamp(0.8rem, 1.42cqw, 1.45rem)/1.35 var(--pixel); }
+  .picker span { font-size: 1rem; line-height: 1.3; }
+  .picker button:hover { color: var(--pop); }
+  .picker button[aria-pressed="true"] { background: var(--pop); color: var(--deep); }
+}
+@media (max-width: 76rem) {
+  html:is(:not(.js), [data-mode="simple"]) {
+    .hero { grid-template: minmax(16rem, 1fr) auto auto auto / minmax(0, 1fr) auto; row-gap: 0; }
+    .intro { grid-column: 1 / -1; padding-right: var(--g); }
+    .hero__cta { grid-column: 1; grid-row: 4; padding: 1.3rem 0 0 var(--g); }
+  }
+  html[data-mode="simple"] .hero__light { grid-column: 2; grid-row: 4; padding-right: var(--g); }
+}
+@media (max-width: 60rem) {
+  html:is(:not(.js), [data-mode="simple"]) {
+    #skills { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+    .notes { padding-left: var(--g); }
+    /* the button goes under the address, as wide as the strip */
+    .write { --copy: 0px; grid-template-columns: minmax(0, 1fr); }
+  }
+  html[data-mode="simple"] {
+    .picker button { padding-block: 0.55rem 0.45rem; }
+    .picker span { display: none; }
+  }
+}
+@media (max-width: 44rem) {
+  html:is(:not(.js), [data-mode="simple"]) {
+    /* name in two lines: the surname has 8 letters */
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font-size: calc((100cqw - 2 * var(--g)) / 8); line-height: 1.15; white-space: normal; padding-block: 0.4em 0.3em; }
+    .hero__art .lit { object-position: 44% 50%; }
+    .hero__cta { grid-column: 1; }
+    #about { grid-template: auto auto auto / minmax(0, 1fr); }
+    #about .pic { grid-row: 1; min-height: 0; aspect-ratio: 1; }
+    #about .leaf { grid-column: 1; padding-inline: var(--g); }
+    #skills .pic { aspect-ratio: 5 / 4; }
+    #skills .lit { object-position: 22% 50%; }
+    .notes { grid-template-columns: minmax(0, 1fr); }
+    .stack { gap: 0.8rem 1.4rem; }
+    .case__pair { grid-template-columns: minmax(0, 1fr); }
+    #resume { grid-template: none / minmax(0, 1fr); }
+    #resume .pic { grid-area: auto; min-height: 0; aspect-ratio: 5 / 4; }
+    #resume .lit { object-position: 50% 45%; }
+    #resume .pic + .sheet > * { grid-column: 1; }
+    .jobs li { grid-template-columns: minmax(0, 1fr); }
+    #contact { grid-template-columns: minmax(0, 1fr); }
+    #contact > *, .page--letter > *, .page--letter h2 + p, .page--letter .social { grid-area: auto; }
+    #contact .pic { grid-area: auto; margin-block: 1.6rem 0.6rem; }
+    .page--letter .social { justify-content: space-between; gap: 0; }
+    .social a { font-size: 0.7rem; }
+  }
+  html:not(.js) .slide { grid-template-columns: minmax(0, 1fr); > * { grid-column: 1; } }
+  html:not(.js) .slide__text > :is(*, h3, .slide__meta, .slide__meta + p) { grid-area: auto; }
+  html[data-mode="simple"] {
+    .hero__light { grid-column: 1; grid-row: 5; margin-top: 1.6rem; padding: 0 var(--g); }
+    .hero__light .mood:first-child { margin-left: 0.4rem; }
+    #projects { --z: 1.5; --up: 12; grid-template: none / minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
+    .pic--desk { grid-area: 2 / 1; aspect-ratio: 1 / 0.92; }
+    .pic--desk .lit { width: 150%; max-width: none; height: auto; margin: -12% 0 0 -25%; }
+    .picker { grid-area: 3 / 1; }
+    .picker button { min-height: 2.75rem; align-items: center; }
+    .slide { grid-area: 1 / 1 / 6 / 2; }
+    .slide:not(.is-picked) > :is(.slide__text, .case) { display: none; } /* only the project on screen takes room: the longest text left a gap under the others */
+    .slide__shot { grid-area: 2 / 1; }
+    .slide__text { grid-area: 4 / 1; grid-template-columns: minmax(0, 1fr); padding-inline: var(--g); }
+    .slide__text > *, .slide__text > :is(h3, .slide__meta), .slide__text > .slide__meta + p { grid-area: auto; margin: 0; padding: 0; }
+    .case { grid-area: 5 / 1; }
+    .case > summary { margin-left: 0; }
+  }
+}
 
 /* ---------- the room (scroll + explore): sheets are projected on their objects, see glue() in app.ts ---------- */
 html:is([data-mode="scroll"], [data-mode="explore"]) {
@@ -167,7 +380,6 @@ html:is([data-mode="scroll"], [data-mode="explore"]) {
   @supports (-moz-appearance: none) { .sheet { backface-visibility: visible; } } /* flat matrix there, see FLAT in world.ts */
   .hero h1, .intro, .stop__title, .shelf { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .stop__title { position: fixed; top: 50%; }
-  .hero__art { display: none; }
   .sheet { position: fixed; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; opacity: 0; transition: opacity 0.28s; }
   &.is-ready .sheet.is-on { opacity: 1; }
   &.is-ready .sheet.is-on { pointer-events: auto; }
@@ -269,9 +481,9 @@ html:is([data-mood="purple"], [data-mood="cyber"]).is-ready .scrawl[data-scrawl]
 html.is-snap { scroll-snap-type: y mandatory; }
 .snap { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
 html[data-shape="tall"]:is([data-mode="scroll"], [data-mode="explore"]) {
-  .dock { display: block; position: fixed; z-index: 20; inset-inline: 0.5rem; bottom: max(0.5rem, env(safe-area-inset-bottom)); max-width: 32rem; margin-inline: auto; padding: 0.3rem; border-radius: 1.5rem; background: var(--paper); box-shadow: var(--clay); }
+  .dock { display: block; position: fixed; z-index: 20; inset-inline: 0.5rem; bottom: max(0.5rem, env(safe-area-inset-bottom)); max-width: 32rem; margin-inline: auto; padding: 0.1rem 0.4rem 0.45rem; border-radius: 1.5rem; background: linear-gradient(var(--paper) 55%, var(--paper-2)); box-shadow: var(--clay); }
   /* arrows and settings share one row right above the dock, where the thumb already is */
-  --row: calc(max(0.5rem, env(safe-area-inset-bottom)) + 4.35rem);
+  --row: calc(max(0.5rem, env(safe-area-inset-bottom)) + 4.8rem);
   .bar { inset: auto max(0.5rem, 50% - 16rem) var(--row) auto; margin: 0; padding: 0.25rem; }
   .pager { top: auto; bottom: var(--row); }
   .pager button { width: 3.75rem; border-radius: 1.75rem; }
@@ -281,16 +493,21 @@ html[data-shape="tall"]:is([data-mode="scroll"], [data-mode="explore"]) {
   .settings__nav, .steer { display: none; }
   .settings__nav + * { margin-top: 0; }
   &:not([data-at="home"], [data-at="lights"]) .pager { display: flex; }
-  /* the room stays in sight: just a dot on each thing, the names are in the dock */
-  .spot:not([data-spot="lights"]) { width: 2.75rem; padding: 0; justify-content: center; font-size: 0; background: none; box-shadow: none; }
-  .spot:not([data-spot="lights"]) i { width: 1.15rem; height: 1.15rem; border: 4px solid var(--paper); box-shadow: 0 2px 6px rgb(50 15 15 / 0.45); animation: beat 2.6s ease-in-out infinite; }
+  /* the room stays in sight: just a dot on each thing, the names are in the dock (and the light is also in the settings button) */
+  .spot { width: 2.75rem; padding: 0; justify-content: center; font-size: 0; background: none; box-shadow: none; }
+  .spot i { width: 1.15rem; height: 1.15rem; border: 4px solid var(--paper); box-shadow: 0 2px 6px rgb(50 15 15 / 0.45); animation: beat 2.6s ease-in-out infinite; }
 }
 html[data-shape="short"][data-mode="scroll"]:not([data-at="home"]) .pager { display: flex; left: auto; right: calc(var(--side) + 3.75rem); translate: none; top: auto; bottom: var(--low); }
+/* things of the room on a clay shelf; the section you are in is picked up, and its name painted */
 .dock ul { display: flex; }
 .dock li { flex: 1 1 auto; }
-.dock a { display: grid; justify-items: center; align-content: center; gap: 0.15rem; min-height: 3.25rem; padding: 0.25rem 0.1rem; border-radius: 1.2rem; font: 400 clamp(0.58rem, 2.9vw, 0.8rem)/1.2 var(--text); white-space: nowrap; text-decoration: none; transition: background-color 0.25s, color 0.25s; }
-.dock a[aria-current] { background: var(--accent); color: #fff; }
-:is(.dock, .pager, .reader) svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dock a { display: grid; justify-items: center; align-content: end; gap: 0.2rem; min-height: 3.5rem; font: 400 clamp(0.6rem, 3.05vw, 0.85rem)/1.2 var(--text); white-space: nowrap; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.dock img { width: 2.45rem; height: 2.1rem; transform-origin: 50% 100%; filter: drop-shadow(0 2px 1.5px rgb(90 40 30 / 0.35)); transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), filter 0.3s; }
+.dock span { padding: 0.1rem 0.4rem 0.15rem; border-radius: 0.7rem; transition: background-color 0.25s, color 0.25s; }
+.dock a:active img { transform: scale(0.88); transition-duration: 0.1s; }
+.dock a[aria-current] img { transform: translateY(-0.2rem) scale(1.25); filter: drop-shadow(0 5px 3px rgb(90 40 30 / 0.4)); }
+.dock a[aria-current] span { background: var(--accent); color: #fff; }
+:is(.pager, .reader) svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pager { position: fixed; z-index: 19; left: 50%; translate: -50% 0; top: 0.6rem; align-items: center; padding: 0.25rem; border-radius: 2rem; background: var(--paper); box-shadow: var(--clay); font: 600 1rem var(--title); font-variant-numeric: tabular-nums; }
 .pager button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
 .pager button:active { background: var(--paper-2); }

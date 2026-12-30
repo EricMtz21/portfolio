@@ -1,0 +1,11 @@
+---
+/** A photograph of the room (art/blender/stills.py + scripts/stills.mjs), one per light: lazy + display: none, so only the light in use is downloaded. No-3D page only. `sizes`: how wide it is on the page. */
+import { getDict } from "../i18n";
+interface Props { view: string; width: number; height: number; sizes: string; alt?: string; class?: string }
+const { view, width, height, sizes, alt = "", class: cls } = Astro.props;
+const { ui } = getDict(Astro.currentLocale);
+---
+
+<div class:list={["pic", `pic--${view}`, cls]} data-pic>
+  {Object.keys(ui.moods).map((m) => <img class={`lit lit--${m}`} data-lit={m} src={`/room/${view}-${m}.webp`} srcset={`/room/${view}-${m}-s.webp ${Math.round(width / 2)}w, /room/${view}-${m}.webp ${width}w`} sizes={sizes} alt={alt} width={width} height={height} loading="lazy" decoding="async" />)}
+</div>

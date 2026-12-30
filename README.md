@@ -32,7 +32,7 @@ Plataforma de cursos en línea de arquitectura e ingeniería, migrada de WordPre
 
 > **+650% de crecimiento en usuarios** (4,000 → ~30,000) · **~80% menos tiempo de carga** (de 7-8 s a 1-2 s) · **40% menos consultas a soporte**
 
-[arqademy.com.mc](https://arqademy.com.mc)
+[arqademy.com.mx](https://arqademy.com.mx)
 
 ### 02 · SICT Trámites — Aplicación fullstack &nbsp;·&nbsp; 2025
 
@@ -107,6 +107,8 @@ El portafolio es un cuarto en 3D, con objetos redondeados tipo arcilla, que desc
 | Fotos del panel, teclas, libros | `art/textures/atlas.html` | `bun run room:atlas` y `bun run room:assets` |
 | Vidrio, lámparas y halos | `src/scripts/world/materials.ts` | nada |
 | Muebles, objetos y campo | `art/blender/build_room.py`, `props.py` y `garden.py` | ejecutarlo en Blender, hornear y `bun run room:assets` |
+| Fotos de la página sin 3D | `art/blender/stills.py` | ejecutarlo en Blender con `room.blend` abierto (no guarda nada en él) y `bun scripts/stills.mjs <carpeta>` |
+| Objetos del menú del celular | `art/blender/icons.py` | igual, y `bun scripts/icons.mjs <carpeta>` |
 
 Para hornear, con la escena guardada en `art/blender/room.blend`:
 
