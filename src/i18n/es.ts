@@ -259,6 +259,7 @@ export const es: Dictionary = {
       description: "Portafolio de Eric Martínez, desarrollador frontend en México. Recorre un cuarto en 3D para conocer sus proyectos, su stack y cómo contactarlo.",
     },
     skip: "Saltar al contenido",
+    loader: "Acomodando el cuarto",
     welcome: {
       title: "Pasa, estás en tu casa",
       body: "Este es mi portafolio y tiene forma de cuarto.",
@@ -269,7 +270,6 @@ export const es: Dictionary = {
       simple: "Prefiero una página normal, sin 3D",
       later: "Puedes cambiarlo todo después en Ajustes.",
       loading: "Encendiendo el cuarto",
-      ready: "El cuarto está listo",
     },
     nav: { label: "Secciones", home: "Inicio", settings: "Ajustes", menu: "Menú" },
     settings: {

@@ -252,6 +252,7 @@ export const en: Dictionary = {
       description: "Portfolio of Eric Martínez, a frontend developer in Mexico. Walk around a 3D bedroom to see the projects, the stack and how to get in touch.",
     },
     skip: "Skip to content",
+    loader: "Setting up the room",
     welcome: {
       title: "Come in, make yourself at home",
       body: "This is my portfolio, and it happens to be a bedroom.",
@@ -262,7 +263,6 @@ export const en: Dictionary = {
       simple: "I'd rather have a regular page, no 3D",
       later: "You can change all of this later in Settings.",
       loading: "Turning the room on",
-      ready: "The room is ready",
     },
     nav: { label: "Sections", home: "Home", settings: "Settings", menu: "Menu" },
     settings: {

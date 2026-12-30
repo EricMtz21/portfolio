@@ -14,13 +14,31 @@ let music: import("./world/audio").Lofi | null = null;
 let page = new AbortController();
 let opener: HTMLElement | null = null;
 
-const syncRoot = () => { root.classList.add("js"); root.classList.toggle("is-ready", !!world); root.dataset.mode = state.mode; root.dataset.mood = state.mood; root.dataset.at = state.at; };
+let loading = root.classList.contains("is-loading"); // the first screen, only once per visit
+const syncRoot = () => { root.classList.add("js"); root.classList.toggle("is-loading", loading); $$("body > :not(.loader, script)").forEach((e) => (e.inert = loading)); root.classList.toggle("is-ready", !!world); root.dataset.mode = state.mode; root.dataset.mood = state.mood; root.dataset.at = state.at; };
 const say = (t: string) => { const s = $("[data-status]"); if (s) s.textContent = t; };
 
 // ------------------------------------------------------------------ 3D, loaded on demand
 function progress(p: number) {
   $$<HTMLProgressElement>("progress").forEach((b) => (b.value = p));
-  if (p >= 1) { const l = $("[data-loading]"); l?.classList.add("is-done"); const t = $("[data-loading-text]"); if (l && t) t.textContent = l.dataset.ready!; }
+  if (loading) { goal = Math.floor(p * PIECES + 1e-6); furnish(); }
+}
+/** The drawing of components/Loader.astro: one piece at a time, however fast the files arrive. The last one is the light. */
+const PIECES = 7;
+let goal = 0, placed = 0, pacing = 0;
+function furnish() {
+  $$("[data-piece]").forEach((g) => g.classList.toggle("is-in", +g.dataset.piece! <= placed));
+  $(".loader")?.classList.toggle("is-lit", placed === PIECES);
+  if (pacing || placed >= goal) return;
+  pacing = window.setTimeout(() => { pacing = 0; placed++; furnish(); if (placed === PIECES) setTimeout(enter, 700); }, 130);
+}
+/** From the first screen into the page. */
+function enter() {
+  if (!loading) return;
+  loading = false; root.classList.add("is-entering"); syncRoot();
+  dispatchEvent(new Event("resize")); // the scrollbar is back
+  setTimeout(() => { if (state.isNew && state.mode !== "simple") openWelcome(); }, 450);
+  setTimeout(() => root.classList.remove("is-entering"), 750);
 }
 function boot() {
   return (booting ??= (async () => {
@@ -28,10 +46,10 @@ function boot() {
     try {
       const { World } = await import("./world/world");
       const w = new World(canvas); w.mood = state.mood;
-      await w.load(progress);
+      await w.load((p) => progress(p * 0.9)); // the rest is the first frame
       world = w; w.onPick = pick; w.onFrame = frame;
       w.onHover = (id) => { canvas.classList.toggle("is-hot", !!id); $$("[data-spot]").forEach((b) => b.classList.toggle("is-hot", b.dataset.spot === id)); };
-      w.setMood(state.mood); applyMode(); layout(); if (state.mode === "explore") go(state.at, state.sub, false); else update(true); w.start(); progress(1); syncRoot();
+      w.setMood(state.mood); applyMode(); layout(); if (state.mode === "explore") go(state.at, state.sub, false); else update(true); if (state.mode !== "simple") w.start(); syncRoot(); progress(1);
       const urls: string[] = JSON.parse(canvas.dataset.screens!);
       const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300));
       idle(() => w.loadScreens(urls).then(() => setInterval(() => { if (state.mode !== "simple" && !/^(monitor|tablet)$/.test(w.view) && !document.hidden) w.nextProject(urls.length); }, 4500)));
@@ -54,6 +72,7 @@ function setMode(m: Mode, save = true) {
   state.mode = m; if (save) store.set("room:mode", m);
   if (m !== "simple") boot();
   root.dataset.mode = m; applyMode(); layout();
+  if (m === "simple") enter();
   if (m === "explore") { scrollTo({ top: 0, behavior: "instant" }); go("home", 0, false); return; }
   if (from !== "home" && from !== "lights") $("#" + from)?.scrollIntoView({ behavior: "instant" }); else scrollTo({ top: 0, behavior: "instant" });
   update(true);
@@ -395,7 +414,7 @@ function setup() {
 
   if (world) progress(1);
   applyMode(); layout();
-  if (state.isNew) openWelcome();
+  if (loading) furnish(); else if (state.isNew) openWelcome();
   if (state.mode === "explore") { const h = location.hash.slice(1); go(stepsOf(h as StopId).length ? (h as StopId) : state.at, state.sub, false); }
   else update(true);
 }

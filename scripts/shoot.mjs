@@ -8,7 +8,7 @@ const run = async (j) => {
   const p = await c.newPage(); p.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log(name, m.text().slice(0, 600))); p.on("pageerror", (e) => console.log(name, "PAGEERROR", e.message));
   if (mode !== "new") await p.addInitScript(([m, l]) => { localStorage.setItem("room:mode", m); localStorage.setItem("room:mood", l); }, [mode, mood]);
   await p.goto(`http://localhost:${process.env.PORT ?? 4321}/${lang === "en" ? "en/" : ""}`);
-  if (mode !== "simple") await p.waitForSelector("html.is-ready", { timeout: 45000, state: "attached" }).catch(() => console.log(name, "NOT READY"));
+  if (mode !== "simple") await p.waitForSelector("html.is-ready:not(.is-loading, .is-entering)", { timeout: 45000, state: "attached" }).catch(() => console.log(name, "NOT READY"));
   await p.waitForTimeout(1500);
   if (at !== "home") {
     if (mode === "explore") await p.evaluate(([id, n]) => window.__room.go(id, +n || 0), at.split("+"));

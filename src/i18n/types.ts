@@ -39,6 +39,7 @@ type Choice = { title: string; body: string };
 export type UiStrings = {
   meta: { title: string; description: string };
   skip: string;
+  loader: string;
   welcome: {
     title: string;
     body: string;
@@ -49,7 +50,6 @@ export type UiStrings = {
     simple: string;
     later: string;
     loading: string;
-    ready: string;
   };
   nav: { label: string; home: string; settings: string; menu: string };
   settings: {

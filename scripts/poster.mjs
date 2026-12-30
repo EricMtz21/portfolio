@@ -4,7 +4,7 @@ const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11",
 const shot = async (w, h, css, plain) => {
   const p = await b.newPage({ viewport: { width: w, height: h } });
   await p.addInitScript(() => { localStorage.setItem("room:mode", "scroll"); localStorage.setItem("room:mood", "warm"); });
-  await p.goto(`http://localhost:${process.env.PORT ?? 4321}/`); await p.waitForSelector("html.is-ready", { state: "attached" }); await p.addStyleTag({ content: css }); await p.evaluate((x) => { const w = window.__room.world; w.boards.inner.visible = false; if (x) w.poster(); }, plain); await p.waitForTimeout(3500);
+  await p.goto(`http://localhost:${process.env.PORT ?? 4321}/`); await p.waitForSelector("html.is-ready:not(.is-loading, .is-entering)", { state: "attached" }); await p.addStyleTag({ content: css }); await p.evaluate((x) => { const w = window.__room.world; w.boards.inner.visible = false; if (x) w.poster(); }, plain); await p.waitForTimeout(3500);
   const r = await p.screenshot(); await p.close(); return r;
 };
 const [a, o] = await Promise.all([shot(1600, 1200, ".bar,.sheet,.sign,.chip{display:none!important}", true), shot(1200, 630, ".bar,.chip,.sign{display:none!important}")]);

@@ -69,6 +69,7 @@ const personSchema = {
         d.dataset.mode = mode || "scroll";
         d.dataset.mood = mode ? get("room:mood") || "warm" : "off";
         if (!mode) d.classList.add("is-new");
+        if (mode !== "simple") d.classList.add("is-loading");
       })();
     </script>
     <ClientRouter />

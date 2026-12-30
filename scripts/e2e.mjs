@@ -5,7 +5,7 @@ const base = `http://localhost:${process.env.PORT ?? 4321}/`, b = await chromium
 const S = JSON.parse(readFileSync("src/scripts/world/scene.json", "utf8"));
 let bad = 0; const ok = (n, v, x = "") => { if (!v) bad++; console.log(v ? "ok  " : "FAIL", n, v ? "" : x); };
 const open = async (opts = {}, seed) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, ...opts }); const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); p.on("console", (m) => m.type() === "error" && p.errs.push(m.text().slice(0, 200))); if (seed) await p.addInitScript(([m, l]) => { if (!localStorage.getItem("room:mode")) { localStorage.setItem("room:mode", m); localStorage.setItem("room:mood", l); } }, seed); await p.goto(base); return p; };
-const ready = (p) => p.waitForSelector("html.is-ready", { state: "attached", timeout: 40000 }); const ds = (p, k) => p.evaluate((k) => document.documentElement.dataset[k], k);
+const ready = (p) => p.waitForSelector("html.is-ready:not(.is-loading, .is-entering)", { state: "attached", timeout: 40000 }); const ds = (p, k) => p.evaluate((k) => document.documentElement.dataset[k], k);
 // the element's on-screen box must match the projected corners of its sheet
 const onSheet = (p, id) => p.evaluate((id) => { const r = document.querySelector(`[data-surface="${id}"]`).getBoundingClientRect(), c = window.__room.corners(id), x = c.map((q) => q.x), y = c.map((q) => q.y); return Math.max(Math.abs(r.left - Math.min(...x)), Math.abs(r.right - Math.max(...x)), Math.abs(r.top - Math.min(...y)), Math.abs(r.bottom - Math.max(...y))) < 4; }, id);
 // a free point of the screen where the pointer would touch that object: the middle one of all that qualify
