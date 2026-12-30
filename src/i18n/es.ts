@@ -3,14 +3,15 @@ import type { Dictionary } from "./types";
 export const es: Dictionary = {
   profile: {
     name: "Eric Martínez",
-    role: "Desarrollador Frontend · React / Next.js",
+    role: "Desarrollador Fullstack · React / Next.js",
+    jobTitle: "Desarrollador Fullstack",
     location: "México",
 
     tagline: "Construyo productos digitales *cuidados en el detalle*, del diseño al código.",
 
     bio: [
-      "Desarrollador frontend enfocado en React y Next.js, con experiencia llevando productos de punta a punta: del diseño a producción.",
-      "Me gusta aprender tecnologías nuevas y salir de mi zona de confort, dentro y fuera de mi stack principal.",
+      "Desarrollador fullstack JavaScript con foco en Next.js, React y Tailwind. He llevado productos desde cero hasta producción, y hoy trabajo en Systramer.",
+      "Uso Claude Code y Cursor en mi día a día, y me gusta aprender tecnologías nuevas fuera de mi stack principal.",
     ],
 
     email: "ericmage2001@gmail.com",
@@ -60,16 +61,32 @@ export const es: Dictionary = {
       "JavaScript",
       "React",
       "Next.js",
+      "Redux Toolkit",
       "Tailwind CSS",
+      "shadcn/ui",
+      "WebSockets",
+      "Astro",
+      "GSAP",
       "Node.js",
       "Express",
       "Supabase",
       "PostgreSQL",
+      "AWS S3",
+      "Resend",
+      "Vercel",
       "Git",
       "GitHub",
       "Figma",
-      "Vercel",
+      "OpenAI API",
+      "Claude Code",
+      "Cursor",
     ],
+
+    experience: [
+      { company: "Systramer", role: "Desarrollador Fullstack", period: "oct 2026 – presente", current: true },
+      { company: "Arqademy", role: "Desarrollador Fullstack / Tech Lead", period: "abr 2024 – jul 2026" },
+    ],
+    education: { school: "CETI Colomos", degree: "Ingeniería en Desarrollo de Software", period: "2020 – 2024" },
 
     resumeHighlights: [
       { label: "Usuarios activos escalados", value: "~30,000" },
@@ -100,7 +117,7 @@ export const es: Dictionary = {
           problem:
             "La empresa necesitaba operar más de un modelo de negocio al mismo tiempo, pero la plataforma anterior no lo permitía.",
           solution:
-            "Diseñé la plataforma para soportar simultáneamente la venta individual de producto y el modelo de membresía, dándole flexibilidad comercial al negocio.",
+            "Diseñé la plataforma para soportar al mismo tiempo la venta individual y la membresía, e implementé el carrito y el flujo de pago con Redux Toolkit.",
         },
         {
           problem:
@@ -255,8 +272,8 @@ export const es: Dictionary = {
 
   ui: {
     meta: {
-      title: "Eric Martínez, desarrollador frontend",
-      description: "Portafolio de Eric Martínez, desarrollador frontend en México. Recorre un cuarto en 3D para conocer sus proyectos, su stack y cómo contactarlo.",
+      title: "Eric Martínez | Desarrollador Fullstack en México",
+      description: "Eric Martínez, desarrollador fullstack en México: Next.js, React, Node.js y PostgreSQL. Recorre su cuarto en 3D y conoce sus proyectos en producción.",
     },
     skip: "Saltar al contenido",
     loader: "Acomodando el cuarto",
@@ -314,7 +331,7 @@ export const es: Dictionary = {
       solution: "Solución",
       result: "Resultado",
     },
-    resume: { heading: "Mi CV", copy: "Si prefieres la versión corta de mi experiencia, formación y stack, llévate el PDF.", download: "Descargar CV" },
+    resume: { heading: "Mi CV", copy: "El detalle de cada puesto viene en el PDF.", download: "Descargar CV" },
     contact: { heading: "¿Trabajamos juntos?", copy: "Cuéntame qué quieres construir. El correo es la forma más rápida de encontrarme.", copyEmail: "Copiar correo", copied: "Correo copiado" },
   },
 };

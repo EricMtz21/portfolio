@@ -3,14 +3,15 @@ import type { Dictionary } from "./types";
 export const en: Dictionary = {
   profile: {
     name: "Eric Martínez",
-    role: "Frontend Developer · React / Next.js",
+    role: "Full-Stack Developer · React / Next.js",
+    jobTitle: "Full-Stack Developer",
     location: "Mexico",
 
     tagline: "I build digital products *crafted down to the detail*, from design to code.",
 
     bio: [
-      "Frontend developer focused on React and Next.js, with experience taking products end to end: from design to production.",
-      "I like learning new technologies and stepping outside my comfort zone, both inside and outside my main stack.",
+      "Full-stack JavaScript developer specializing in Next.js, React and Tailwind. I have taken products from zero to production, and I now work at Systramer.",
+      "I use Claude Code and Cursor every day, and I like learning new technologies outside my main stack.",
     ],
 
     email: "ericmage2001@gmail.com",
@@ -60,16 +61,32 @@ export const en: Dictionary = {
       "JavaScript",
       "React",
       "Next.js",
+      "Redux Toolkit",
       "Tailwind CSS",
+      "shadcn/ui",
+      "WebSockets",
+      "Astro",
+      "GSAP",
       "Node.js",
       "Express",
       "Supabase",
       "PostgreSQL",
+      "AWS S3",
+      "Resend",
+      "Vercel",
       "Git",
       "GitHub",
       "Figma",
-      "Vercel",
+      "OpenAI API",
+      "Claude Code",
+      "Cursor",
     ],
+
+    experience: [
+      { company: "Systramer", role: "Full-Stack Developer", period: "Oct 2026 – present", current: true },
+      { company: "Arqademy", role: "Full-Stack Developer / Tech Lead", period: "Apr 2024 – Jul 2026" },
+    ],
+    education: { school: "CETI Colomos", degree: "Software Development Engineering", period: "2020 – 2024" },
 
     resumeHighlights: [
       { label: "Active users scaled", value: "~30,000" },
@@ -100,7 +117,7 @@ export const en: Dictionary = {
           problem:
             "The company needed to run more than one business model at the same time, but the previous platform didn't allow it.",
           solution:
-            "I designed the platform to support individual product sales and a membership model simultaneously, giving the business commercial flexibility.",
+            "I designed the platform to support individual sales and memberships side by side, and built the cart and checkout flow with Redux Toolkit.",
         },
         {
           problem:
@@ -248,8 +265,8 @@ export const en: Dictionary = {
 
   ui: {
     meta: {
-      title: "Eric Martínez, frontend developer",
-      description: "Portfolio of Eric Martínez, a frontend developer in Mexico. Walk around a 3D bedroom to see the projects, the stack and how to get in touch.",
+      title: "Eric Martínez | Full-Stack Developer in Mexico",
+      description: "Eric Martínez, full-stack developer in Mexico: Next.js, React, Node.js and PostgreSQL. Walk around his 3D bedroom and see the products he has shipped.",
     },
     skip: "Skip to content",
     loader: "Setting up the room",
@@ -307,7 +324,7 @@ export const en: Dictionary = {
       solution: "Solution",
       result: "Result",
     },
-    resume: { heading: "My resume", copy: "If you'd rather have the short version of my experience, education and stack, take the PDF.", download: "Download resume" },
+    resume: { heading: "My resume", copy: "The PDF has the details of each job.", download: "Download resume" },
     contact: { heading: "Shall we work together?", copy: "Tell me what you want to build. Email is the quickest way to reach me.", copyEmail: "Copy email", copied: "Email copied" },
   },
 };

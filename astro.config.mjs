@@ -4,7 +4,7 @@ import icon from 'astro-icon';
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://ericmartinez.dev",
+  site: "https://www.ericmartinez.dev", // the bare domain redirects here,
   integrations: [icon()],
   devToolbar: { enabled: false },
   prefetch: {

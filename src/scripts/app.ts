@@ -32,13 +32,13 @@ function furnish() {
   if (pacing || placed >= goal) return;
   pacing = window.setTimeout(() => { pacing = 0; placed++; furnish(); if (placed === PIECES) setTimeout(enter, 700); }, 130);
 }
-/** From the first screen into the page. */
+/** From the first screen into the page: the curtain goes up (html.is-entering in global.css, 1.2 s) and then the welcome comes in. */
 function enter() {
   if (!loading) return;
   loading = false; root.classList.add("is-entering"); syncRoot();
   dispatchEvent(new Event("resize")); // the scrollbar is back
-  setTimeout(() => { if (state.isNew && state.mode !== "simple") openWelcome(); }, 450);
-  setTimeout(() => root.classList.remove("is-entering"), 750);
+  setTimeout(() => { if (state.isNew && state.mode !== "simple") openWelcome(); }, 1000);
+  setTimeout(() => root.classList.remove("is-entering"), 1200);
 }
 function boot() {
   return (booting ??= (async () => {

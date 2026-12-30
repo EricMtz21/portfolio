@@ -20,4 +20,13 @@ export const techIcons: Record<string, string> = {
   Python: "simple-icons:python",
   GitHub: "simple-icons:github",
   Express: "simple-icons:express",
+  "Redux Toolkit": "simple-icons:redux",
+  "shadcn/ui": "simple-icons:shadcnui",
+  Astro: "simple-icons:astro",
+  GSAP: "simple-icons:gsap",
+  "AWS S3": "simple-icons:amazons3",
+  Resend: "simple-icons:resend",
+  "OpenAI API": "simple-icons:openai",
+  "Claude Code": "simple-icons:claudecode",
+  Cursor: "simple-icons:cursor",
 };

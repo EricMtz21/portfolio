@@ -19,6 +19,7 @@ export type Project = {
 export type Profile = {
   name: string;
   role: string;
+  jobTitle: string; // the role on its own, for search engines
   location: string;
   tagline: string;
   bio: string[];
@@ -28,6 +29,8 @@ export type Profile = {
   nav: { label: string; href: string }[];
   values: { index: string; title: string; body: string }[];
   stack: string[];
+  experience: { company: string; role: string; period: string; current?: boolean }[]; // newest first
+  education: { school: string; degree: string; period: string };
   resumeHighlights: { label: string; value: string }[];
 };
 

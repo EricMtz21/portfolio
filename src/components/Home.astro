@@ -117,6 +117,9 @@ const spots = [...profile.nav.map((n) => ({ id: n.href.slice(1), label: n.label 
       <div class="sheet page page--cv" data-surface="cv">
         <h2 id="resume-title" tabindex="-1">{ui.resume.heading}</h2>
         <p class="page__role">{profile.name}<br />{profile.role}</p>
+        <ul class="jobs">
+          {[...profile.experience.map((j) => ({ name: j.company, what: j.role, period: j.period })), { name: profile.education.school, what: profile.education.degree, period: profile.education.period }].map((j) => <li><strong>{j.name}</strong><span>{j.what}</span><span>{j.period}</span></li>)}
+        </ul>
         <p>{ui.resume.copy}</p>
         <a class="btn" href={profile.resumeHref} download>{ui.resume.download} (PDF)</a>
       </div>

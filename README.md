@@ -2,7 +2,7 @@
 
 # Eric Martínez
 
-**Desarrollador Frontend · React / Next.js · México**
+**Desarrollador Fullstack · React / Next.js · México**
 
 Construyo productos digitales *cuidados en el detalle*, del diseño al código.
 
@@ -26,7 +26,7 @@ Seis productos reales, cada uno con su desglose completo dentro del sitio: el pr
 
 ### 01 · Arqademy — Plataforma e-learning &nbsp;·&nbsp; 2024–2026
 
-Plataforma de cursos en línea de arquitectura e ingeniería, migrada de WordPress a Next.js. Reconstruí el frontend con arquitectura SSR orientada a SEO, la diseñé para operar venta individual y membresía al mismo tiempo, reemplacé la creación manual de landings por una plantilla dinámica, e integré un chatbot con OpenAI conectado a Vimeo para responder dudas con contexto del video. Las páginas de eventos en vivo sostienen entre 2,000 y 3,000 espectadores concurrentes vía Vimeo y realtime de Supabase.
+Plataforma de cursos en línea de arquitectura e ingeniería, migrada de WordPress a Next.js. Reconstruí el frontend con arquitectura SSR orientada a SEO, la diseñé para operar venta individual y membresía al mismo tiempo (carrito y pago con Redux Toolkit), reemplacé la creación manual de landings por una plantilla dinámica, e integré un chatbot con OpenAI conectado a Vimeo para responder dudas con contexto del video. Las páginas de eventos en vivo sostienen entre 2,000 y 3,000 espectadores concurrentes vía Vimeo y realtime de Supabase.
 
 `Next.js` `Tailwind` `Supabase`
 
